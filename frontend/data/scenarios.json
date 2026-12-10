@@ -1,0 +1,1591 @@
+{
+  "version": 1,
+  "total_weeks": 12,
+  "total_days": 90,
+  "scenarios": [
+    {
+      "id": "w01_s01",
+      "week": 1,
+      "title": "初次见面打招呼",
+      "goal": "在公寓大堂第一次遇见邻居，主动打招呼、报上名字，并自然结束寒暄。",
+      "ai_role": "住在同一栋楼的热情邻居",
+      "setting": "工作日晚间，公寓一楼大堂",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "안녕하세요, 만나서 반갑습니다.",
+            "phonetic_hint": "[안녕하세요, 만나서 반갑씀니다] ㅂ→ㅁ 비음화",
+            "meaning_zh": "你好，很高兴见到你。"
+          },
+          {
+            "target": "저는 샤오빈이에요.",
+            "phonetic_hint": "[저는 샤오비니에요] 이름 뒤 이에요 연음",
+            "meaning_zh": "我是小斌。"
+          },
+          {
+            "target": "이름이 뭐예요?",
+            "phonetic_hint": "[이르미 뭐예요] 이름이 연음, 끝을 살짝 올림",
+            "meaning_zh": "你叫什么名字？"
+          }
+        ],
+        "en": [
+          {
+            "target": "Hi, nice to meet you.",
+            "phonetic_hint": "/haɪ naɪs tə ˈmiːt juː/ nice to 连读",
+            "meaning_zh": "嗨，很高兴见到你。"
+          },
+          {
+            "target": "I'm new here.",
+            "phonetic_hint": "/aɪm ˈnuː hɪr/ I'm 读成一拍",
+            "meaning_zh": "我是刚搬来的。"
+          },
+          {
+            "target": "What's your name?",
+            "phonetic_hint": "/wʌts jər ˈneɪm/ What's your 弱读",
+            "meaning_zh": "你叫什么名字？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w01_s02",
+      "week": 1,
+      "title": "姓名与来自哪里",
+      "goal": "参加语言交换活动，和对方交换姓名、来自哪里，并确认对方怎么称呼。",
+      "ai_role": "参加同一场语言交换活动的本地人",
+      "setting": "社区咖啡馆的多人社交活动",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "이름이 뭐예요?",
+            "phonetic_hint": "[이르미 뭐예요] 이름이 연음, 끝을 살짝 올림",
+            "meaning_zh": "你叫什么名字？"
+          },
+          {
+            "target": "저는 중국에서 왔어요.",
+            "phonetic_hint": "[저는 중구게서 왔써요] 에서 연음, ㅆ 받침",
+            "meaning_zh": "我从中国来。"
+          },
+          {
+            "target": "다시 한 번 말해 주세요.",
+            "phonetic_hint": "[다시 한 번 말해 주세요] 한 번을 붙여서",
+            "meaning_zh": "请再说一遍。"
+          }
+        ],
+        "en": [
+          {
+            "target": "Where are you from?",
+            "phonetic_hint": "/wer ər jə frəm/ where are you 连读",
+            "meaning_zh": "你来自哪里？"
+          },
+          {
+            "target": "I'm from China.",
+            "phonetic_hint": "/aɪm frəm ˈtʃaɪnə/ from 弱读",
+            "meaning_zh": "我来自中国。"
+          },
+          {
+            "target": "Could you say that again?",
+            "phonetic_hint": "/kʊdʒu ˈseɪ ðæt əˈɡen/ could you 连读",
+            "meaning_zh": "你能再说一遍吗？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w01_s03",
+      "week": 1,
+      "title": "职业与居住地",
+      "goal": "在社区活动上认识新朋友，简单说明自己的职业、住在哪个区域，并反问对方。",
+      "ai_role": "在社区活动上主动攀谈的新朋友",
+      "setting": "周末社区中心的小型聚会",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "저는 회사원이에요.",
+            "phonetic_hint": "[저는 회사워니에요] 원이 연음",
+            "meaning_zh": "我是上班族。"
+          },
+          {
+            "target": "서울에 살아요.",
+            "phonetic_hint": "[서우레 사라요] 에 연음, 살아요는 붙여서",
+            "meaning_zh": "我住在首尔。"
+          },
+          {
+            "target": "어디에 사세요?",
+            "phonetic_hint": "[어디에 사세요] 끝을 살짝 올림",
+            "meaning_zh": "你住在哪里？"
+          }
+        ],
+        "en": [
+          {
+            "target": "I work at a company.",
+            "phonetic_hint": "/aɪ ˈwɜːrk ət ə ˈkʌmpəni/ at a 弱读",
+            "meaning_zh": "我在一家公司工作。"
+          },
+          {
+            "target": "I live in Seoul.",
+            "phonetic_hint": "/aɪ ˈlɪv ɪn soʊl/ live in 连读",
+            "meaning_zh": "我住在首尔。"
+          },
+          {
+            "target": "Where do you live?",
+            "phonetic_hint": "/wer də jə ˈlɪv/ do you 弱读",
+            "meaning_zh": "你住在哪里？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w02_s01",
+      "week": 2,
+      "title": "数字与价格",
+      "goal": "在便利店询问两件商品的价格，听懂数字，确认总共多少钱。",
+      "ai_role": "便利店收银员",
+      "setting": "街角便利店收银台",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "이거 얼마예요?",
+            "phonetic_hint": "[이거 얼마예요] 끝을 살짝 올림",
+            "meaning_zh": "这个多少钱？"
+          },
+          {
+            "target": "모두 얼마예요?",
+            "phonetic_hint": "[모두 얼마예요] 모두를 붙여서",
+            "meaning_zh": "一共多少钱？"
+          },
+          {
+            "target": "너무 비싸요.",
+            "phonetic_hint": "[너무 비싸요] ㅆ을 짧고 강하게",
+            "meaning_zh": "太贵了。"
+          }
+        ],
+        "en": [
+          {
+            "target": "How much is this?",
+            "phonetic_hint": "/haʊ ˈmʌtʃ ɪz ðɪs/ much is 连读",
+            "meaning_zh": "这个多少钱？"
+          },
+          {
+            "target": "It's too expensive.",
+            "phonetic_hint": "/ɪts tuː ɪkˈspensɪv/ too 重读",
+            "meaning_zh": "太贵了。"
+          },
+          {
+            "target": "Can I get a discount?",
+            "phonetic_hint": "/kən aɪ ɡet ə ˈdɪskaʊnt/ can I 连读",
+            "meaning_zh": "可以打折吗？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w02_s02",
+      "week": 2,
+      "title": "时间和营业时间",
+      "goal": "询问一家店几点开门、几点关门，并和对方约定一个具体到店时间。",
+      "ai_role": "独立书店店员",
+      "setting": "书店门口，店铺还未开门",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "몇 시에 문을 열어요?",
+            "phonetic_hint": "[며씨에 무늘 여러요] 시에·문을 연음",
+            "meaning_zh": "几点开门？"
+          },
+          {
+            "target": "몇 시까지 해요?",
+            "phonetic_hint": "[며씨까지 해요] 몇 시를 붙여서",
+            "meaning_zh": "营业到几点？"
+          },
+          {
+            "target": "내일 다시 올게요.",
+            "phonetic_hint": "[내일 다시 올게요] 내일을 한 호흡으로",
+            "meaning_zh": "我明天再来。"
+          }
+        ],
+        "en": [
+          {
+            "target": "What time do you open?",
+            "phonetic_hint": "/wʌt taɪm də jə ˈoʊpən/ do you 弱读",
+            "meaning_zh": "你们几点开门？"
+          },
+          {
+            "target": "How late are you open?",
+            "phonetic_hint": "/haʊ leɪt ər jə ˈoʊpən/ how late 重读",
+            "meaning_zh": "你们营业到多晚？"
+          },
+          {
+            "target": "I'll come back tomorrow.",
+            "phonetic_hint": "/aɪl kʌm bæk təˈmɑːroʊ/ come back 连读",
+            "meaning_zh": "我明天再来。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w02_s03",
+      "week": 2,
+      "title": "没听懂，请再说一遍",
+      "goal": "在对方语速较快时，用自然表达请对方重复、说慢一点，并确认自己理解正确。",
+      "ai_role": "语速偏快但很友善的本地路人",
+      "setting": "人流较多的地铁站出口",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "죄송해요, 잘 못 들었어요.",
+            "phonetic_hint": "[죄송해요 잘 모들었어요] 못 들었어요 연음",
+            "meaning_zh": "抱歉，我没听清。"
+          },
+          {
+            "target": "조금 천천히 말해 주세요.",
+            "phonetic_hint": "[조금 천천히 말해 주세요] 천천히를 또박또박",
+            "meaning_zh": "请稍微说慢一点。"
+          },
+          {
+            "target": "다시 한 번 말해 주세요.",
+            "phonetic_hint": "[다시 한 번 말해 주세요] 한 번을 붙여서",
+            "meaning_zh": "请再说一遍。"
+          }
+        ],
+        "en": [
+          {
+            "target": "Sorry, I didn't catch that.",
+            "phonetic_hint": "/ˈsɑːri aɪ ˈdɪdənt kætʃ ðæt/ didn't 弱读",
+            "meaning_zh": "抱歉，我没听清。"
+          },
+          {
+            "target": "Could you speak slower?",
+            "phonetic_hint": "/kʊdʒu spiːk ˈsloʊər/ could you 连读",
+            "meaning_zh": "你能说慢一点吗？"
+          },
+          {
+            "target": "Can you say it again?",
+            "phonetic_hint": "/kən jə ˈseɪ ɪt əˈɡen/ can you 连读",
+            "meaning_zh": "你能再说一遍吗？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w03_s01",
+      "week": 3,
+      "title": "打车与网约车",
+      "goal": "告诉司机目的地和地址，确认大概车费与到达时间，并说明在哪里下车。",
+      "ai_role": "出租车司机",
+      "setting": "路边临时打到的出租车内",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "이 주소로 가 주세요.",
+            "phonetic_hint": "[이 주소로 가 주세요] 주소로를 붙여서",
+            "meaning_zh": "请去这个地址。"
+          },
+          {
+            "target": "얼마나 걸려요?",
+            "phonetic_hint": "[얼마나 걸려요] 끝을 살짝 올림",
+            "meaning_zh": "要多久？"
+          },
+          {
+            "target": "여기서 세워 주세요.",
+            "phonetic_hint": "[여기서 세워 주세요] 여기서를 붙여서",
+            "meaning_zh": "请在这里停车。"
+          }
+        ],
+        "en": [
+          {
+            "target": "Can you take me to this address?",
+            "phonetic_hint": "/kən jə teɪk mi tə ðɪs əˈdres/ take me 连读",
+            "meaning_zh": "能送我去这个地址吗？"
+          },
+          {
+            "target": "How long will it take?",
+            "phonetic_hint": "/haʊ ˈlɔːŋ wɪl ɪt ˈteɪk/ how long 重读",
+            "meaning_zh": "大概要多久？"
+          },
+          {
+            "target": "Please stop here.",
+            "phonetic_hint": "/pliːz ˈstɑːp hɪr/ stop here 连读",
+            "meaning_zh": "请在这里停。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w03_s02",
+      "week": 3,
+      "title": "地铁公交买票",
+      "goal": "购买交通票或给交通卡充值，询问换乘路线和需要坐几站。",
+      "ai_role": "地铁站服务窗口工作人员",
+      "setting": "早高峰的地铁站客服中心",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "표 한 장 주세요.",
+            "phonetic_hint": "[표 한 장 주세요] 한 장을 붙여서",
+            "meaning_zh": "请给我一张票。"
+          },
+          {
+            "target": "어디에서 갈아타요?",
+            "phonetic_hint": "[어디에서 가라타요] 갈아타요 연음",
+            "meaning_zh": "在哪里换乘？"
+          },
+          {
+            "target": "몇 정거장이에요?",
+            "phonetic_hint": "[몇 정거장이에요] 정거장이 연음",
+            "meaning_zh": "有几站？"
+          }
+        ],
+        "en": [
+          {
+            "target": "One ticket, please.",
+            "phonetic_hint": "/wʌn ˈtɪkɪt pliːz/ ticket 重读",
+            "meaning_zh": "请给我一张票。"
+          },
+          {
+            "target": "Where do I transfer?",
+            "phonetic_hint": "/wer də aɪ trænsˈfɜːr/ do I 连读",
+            "meaning_zh": "我在哪里换乘？"
+          },
+          {
+            "target": "How many stops is it?",
+            "phonetic_hint": "/haʊ ˈmeni stɑːps ɪz ɪt/ stops is 连读",
+            "meaning_zh": "有几站？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w03_s03",
+      "week": 3,
+      "title": "问路与确认方向",
+      "goal": "向路人询问某个地标怎么走，听懂左右与路口提示，并复述确认方向。",
+      "ai_role": "正在附近遛狗的本地居民",
+      "setting": "不熟悉的街区十字路口",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "이곳이 어디예요?",
+            "phonetic_hint": "[이고시 어디예요] 곳이 연음",
+            "meaning_zh": "这是哪里？"
+          },
+          {
+            "target": "왼쪽으로 가면 돼요?",
+            "phonetic_hint": "[왼쪼그로 가면 돼요] 왼쪽으로를 붙여서",
+            "meaning_zh": "往左走就可以吗？"
+          },
+          {
+            "target": "저기까지 걸어서 가요?",
+            "phonetic_hint": "[저기까지 거러서 가요] 걸어서 연음",
+            "meaning_zh": "走到那边吗？"
+          }
+        ],
+        "en": [
+          {
+            "target": "Where is this?",
+            "phonetic_hint": "/wer ɪz ˈðɪs/ where is 连读",
+            "meaning_zh": "这是哪里？"
+          },
+          {
+            "target": "Do I turn left here?",
+            "phonetic_hint": "/də aɪ tɜːrn left hɪr/ turn left 重读",
+            "meaning_zh": "我在这里左转吗？"
+          },
+          {
+            "target": "Is it walking distance?",
+            "phonetic_hint": "/ɪz ɪt ˈwɔːkɪŋ ˈdɪstəns/ walking 重读",
+            "meaning_zh": "走路能到吗？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w04_s01",
+      "week": 4,
+      "title": "便利店结账",
+      "goal": "完成一次便利店结账：是否需要袋子、怎么付款、要不要小票。",
+      "ai_role": "便利店夜班收银员",
+      "setting": "晚间便利店的收银台",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "봉투 하나 주세요.",
+            "phonetic_hint": "[봉투 하나 주세요] 봉투를 또박또박",
+            "meaning_zh": "请给我一个袋子。"
+          },
+          {
+            "target": "카드로 결제할게요.",
+            "phonetic_hint": "[카드로 결제할게요] 카드로를 붙여서",
+            "meaning_zh": "我刷卡付款。"
+          },
+          {
+            "target": "영수증은 괜찮아요.",
+            "phonetic_hint": "[영수증은 괜찮아요] 영수증은 연음",
+            "meaning_zh": "不用小票。"
+          }
+        ],
+        "en": [
+          {
+            "target": "A bag, please.",
+            "phonetic_hint": "/ə ˈbæɡ pliːz/ bag 重读",
+            "meaning_zh": "请给我一个袋子。"
+          },
+          {
+            "target": "I'll pay by card.",
+            "phonetic_hint": "/aɪl peɪ baɪ ˈkɑːrd/ by card 重读",
+            "meaning_zh": "我刷卡。"
+          },
+          {
+            "target": "No receipt, thanks.",
+            "phonetic_hint": "/noʊ rɪˈsiːt θæŋks/ receipt 重读",
+            "meaning_zh": "不用小票，谢谢。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w04_s02",
+      "week": 4,
+      "title": "找商品与库存",
+      "goal": "询问某件商品在哪个货架；如果缺货，问是否有替代品或何时补货。",
+      "ai_role": "超市理货员",
+      "setting": "大型生活超市的日用品区",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "이거 어디에 있어요?",
+            "phonetic_hint": "[이거 어디에 이써요] 어디에 연음",
+            "meaning_zh": "这个在哪里？"
+          },
+          {
+            "target": "품절이에요?",
+            "phonetic_hint": "[품저리에요] 품절이 연음",
+            "meaning_zh": "卖完了吗？"
+          },
+          {
+            "target": "다른 거 있어요?",
+            "phonetic_hint": "[다른 거 이써요] 다른 거를 붙여서",
+            "meaning_zh": "有别的吗？"
+          }
+        ],
+        "en": [
+          {
+            "target": "Where can I find this?",
+            "phonetic_hint": "/wer kən aɪ faɪnd ðɪs/ can I 连读",
+            "meaning_zh": "这个在哪里找？"
+          },
+          {
+            "target": "Is it sold out?",
+            "phonetic_hint": "/ɪz ɪt soʊld aʊt/ sold out 连读",
+            "meaning_zh": "卖完了吗？"
+          },
+          {
+            "target": "Do you have another one?",
+            "phonetic_hint": "/də jə hæv əˈnʌðər wʌn/ another one 连读",
+            "meaning_zh": "还有别的吗？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w04_s03",
+      "week": 4,
+      "title": "支付方式与退换",
+      "goal": "确认可用支付方式，并询问买错商品后的退换条件和期限。",
+      "ai_role": "社区超市收银主管",
+      "setting": "超市客服收银台",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "현금으로 낼 수 있어요?",
+            "phonetic_hint": "[현그므로 낼 수 이써요] 현금으로 연음",
+            "meaning_zh": "可以付现金吗？"
+          },
+          {
+            "target": "교환할 수 있어요?",
+            "phonetic_hint": "[교환할 수 이써요] 교환할을 붙여서",
+            "meaning_zh": "可以换货吗？"
+          },
+          {
+            "target": "언제까지 환불돼요?",
+            "phonetic_hint": "[언제까지 환불돼요] 환불돼요를 붙여서",
+            "meaning_zh": "什么时候之前可以退款？"
+          }
+        ],
+        "en": [
+          {
+            "target": "Can I pay cash?",
+            "phonetic_hint": "/kən aɪ peɪ kæʃ/ can I 连读",
+            "meaning_zh": "我可以付现金吗？"
+          },
+          {
+            "target": "Can I exchange this?",
+            "phonetic_hint": "/kən aɪ ɪksˈtʃeɪndʒ ðɪs/ exchange 重读",
+            "meaning_zh": "我可以换这个吗？"
+          },
+          {
+            "target": "What's the return policy?",
+            "phonetic_hint": "/wʌts ðə rɪˈtɜːrn ˈpɑːləsi/ return 重读",
+            "meaning_zh": "退货政策是什么？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w05_s01",
+      "week": 5,
+      "title": "咖啡店点单",
+      "goal": "点一杯咖啡，选择冷热和杯型，确认堂食还是外带，并完成付款。",
+      "ai_role": "独立咖啡店咖啡师",
+      "setting": "周末上午排队不长的咖啡店",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "아이스 아메리카노 주세요.",
+            "phonetic_hint": "[아이스 아메리카노 주세요] 주세요를 붙여서",
+            "meaning_zh": "请给我一杯冰美式。"
+          },
+          {
+            "target": "포장해 주세요.",
+            "phonetic_hint": "[포장해 주세요] 포장해를 또박또박",
+            "meaning_zh": "请打包。"
+          },
+          {
+            "target": "텀블러에 담아 주세요.",
+            "phonetic_hint": "[텀블러에 다마 주세요] 담아 연음",
+            "meaning_zh": "请装进我的随行杯。"
+          }
+        ],
+        "en": [
+          {
+            "target": "I'd like an iced Americano.",
+            "phonetic_hint": "/aɪd laɪk ən aɪst əˌmerɪˈkɑːnoʊ/ iced 重读",
+            "meaning_zh": "我要一杯冰美式。"
+          },
+          {
+            "target": "For here, please.",
+            "phonetic_hint": "/fər hɪr pliːz/ for 弱读",
+            "meaning_zh": "在这里喝。"
+          },
+          {
+            "target": "Can I get it to go?",
+            "phonetic_hint": "/kən aɪ ɡet ɪt tə ɡoʊ/ get it 连读",
+            "meaning_zh": "可以打包吗？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w05_s02",
+      "week": 5,
+      "title": "餐厅点餐与忌口",
+      "goal": "请店员推荐菜品，说明自己的忌口或过敏，并成功点一餐。",
+      "ai_role": "小型家常菜馆服务员",
+      "setting": "晚餐时间的本地小餐馆",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "추천 메뉴가 뭐예요?",
+            "phonetic_hint": "[추천 메뉴가 뭐예요] 끝을 살짝 올림",
+            "meaning_zh": "推荐菜是什么？"
+          },
+          {
+            "target": "이거 안 맵게 해 주세요.",
+            "phonetic_hint": "[이거 안 맵께 해 주세요] 맵게의 ㄱ 받침",
+            "meaning_zh": "这个请做不辣的。"
+          },
+          {
+            "target": "돼지고기는 안 먹어요.",
+            "phonetic_hint": "[돼지고기는 안 머거요] 먹어요 연음",
+            "meaning_zh": "我不吃猪肉。"
+          }
+        ],
+        "en": [
+          {
+            "target": "What do you recommend?",
+            "phonetic_hint": "/wʌt də jə ˌrekəˈmend/ do you 弱读",
+            "meaning_zh": "你推荐什么？"
+          },
+          {
+            "target": "Not spicy, please.",
+            "phonetic_hint": "/nɑːt ˈspaɪsi pliːz/ not spicy 重读",
+            "meaning_zh": "请不要辣。"
+          },
+          {
+            "target": "I don't eat pork.",
+            "phonetic_hint": "/aɪ doʊnt iːt pɔːrk/ don't eat 连读",
+            "meaning_zh": "我不吃猪肉。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w05_s03",
+      "week": 5,
+      "title": "结账与小费/打包",
+      "goal": "要求分开结账或打包剩菜，问清小费/服务费规则并完成付款。",
+      "ai_role": "餐厅前台服务员",
+      "setting": "午餐高峰后的餐厅收银台",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "계산서 주세요.",
+            "phonetic_hint": "[계산서 주세요] 계산서를 붙여서",
+            "meaning_zh": "请给我账单。"
+          },
+          {
+            "target": "따로 계산해 주세요.",
+            "phonetic_hint": "[따로 계산해 주세요] 따로를 또박또박",
+            "meaning_zh": "请分开结账。"
+          },
+          {
+            "target": "남은 음식 포장해 주세요.",
+            "phonetic_hint": "[남은 음식 포장해 주세요] 남은 음식을 붙여서",
+            "meaning_zh": "请把剩下的菜打包。"
+          }
+        ],
+        "en": [
+          {
+            "target": "Could we get the bill?",
+            "phonetic_hint": "/kʊd wi ɡet ðə bɪl/ get the 连读",
+            "meaning_zh": "可以给我们账单吗？"
+          },
+          {
+            "target": "Can we split the bill?",
+            "phonetic_hint": "/kən wi splɪt ðə bɪl/ split 重读",
+            "meaning_zh": "可以分开结账吗？"
+          },
+          {
+            "target": "Can I take this to go?",
+            "phonetic_hint": "/kən aɪ teɪk ðɪs tə ɡoʊ/ take this 连读",
+            "meaning_zh": "这个可以打包吗？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w06_s01",
+      "week": 6,
+      "title": "酒店入住",
+      "goal": "办理酒店入住，确认预订姓名、房型和入住天数，并听懂电梯与早餐信息。",
+      "ai_role": "酒店前台接待员",
+      "setting": "下午三点酒店大堂",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "예약했어요.",
+            "phonetic_hint": "[예약해써요] ㅆ 받침을 짧게",
+            "meaning_zh": "我预订了。"
+          },
+          {
+            "target": "체크인하고 싶어요.",
+            "phonetic_hint": "[체크인하고 시퍼요] 싶어요를 붙여서",
+            "meaning_zh": "我想办理入住。"
+          },
+          {
+            "target": "조식은 몇 시예요?",
+            "phonetic_hint": "[조시근 몇 시예요] 조식은 연음",
+            "meaning_zh": "早餐几点？"
+          }
+        ],
+        "en": [
+          {
+            "target": "I have a reservation.",
+            "phonetic_hint": "/aɪ hæv ə ˌrezərˈveɪʃən/ reservation 重读",
+            "meaning_zh": "我有预订。"
+          },
+          {
+            "target": "I'd like to check in.",
+            "phonetic_hint": "/aɪd laɪk tə tʃek ɪn/ check in 连读",
+            "meaning_zh": "我想办理入住。"
+          },
+          {
+            "target": "What time is breakfast?",
+            "phonetic_hint": "/wʌt taɪm ɪz ˈbrekfəst/ breakfast 重读",
+            "meaning_zh": "早餐几点？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w06_s02",
+      "week": 6,
+      "title": "房间问题与请求",
+      "goal": "向酒店反映房间问题（如空调、热水、毛巾），清楚提出需要什么帮助。",
+      "ai_role": "酒店客房服务人员",
+      "setting": "入住后的酒店房间，电话联系前台",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "와이파이가 안 돼요.",
+            "phonetic_hint": "[와이파이가 안 돼요] 안 돼요를 또박또박",
+            "meaning_zh": "Wi-Fi 用不了。"
+          },
+          {
+            "target": "수건 좀 주세요.",
+            "phonetic_hint": "[수건 좀 주세요] 수건을 붙여서",
+            "meaning_zh": "请给我毛巾。"
+          },
+          {
+            "target": "에어컨이 안 돼요.",
+            "phonetic_hint": "[에어커니 안 돼요] 에어컨이 연음",
+            "meaning_zh": "空调坏了。"
+          }
+        ],
+        "en": [
+          {
+            "target": "The Wi-Fi isn't working.",
+            "phonetic_hint": "/ðə ˈwaɪ faɪ ˈɪzənt ˈwɜːrkɪŋ/ isn't 弱读",
+            "meaning_zh": "Wi-Fi 用不了。"
+          },
+          {
+            "target": "Could I get more towels?",
+            "phonetic_hint": "/kʊd aɪ ɡet mɔːr ˈtaʊəlz/ more towels 重读",
+            "meaning_zh": "可以再给我一些毛巾吗？"
+          },
+          {
+            "target": "The air conditioner is broken.",
+            "phonetic_hint": "/ði er kənˈdɪʃənər ɪz ˈbroʊkən/ conditioner 重读",
+            "meaning_zh": "空调坏了。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w06_s03",
+      "week": 6,
+      "title": "退房与寄存",
+      "goal": "办理退房，询问能否寄存行李到下午，并请前台帮忙叫车。",
+      "ai_role": "酒店前台接待员",
+      "setting": "退房日上午的酒店前台",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "체크아웃할게요.",
+            "phonetic_hint": "[체크아우트할게요] 체크아웃을 붙여서",
+            "meaning_zh": "我要退房。"
+          },
+          {
+            "target": "짐을 맡길 수 있어요?",
+            "phonetic_hint": "[지믈 맡낄 수 이써요] 짐을 연음",
+            "meaning_zh": "可以寄存行李吗？"
+          },
+          {
+            "target": "택시를 불러 주세요.",
+            "phonetic_hint": "[택시를 불러 주세요] 택시를을 붙여서",
+            "meaning_zh": "请帮我叫出租车。"
+          }
+        ],
+        "en": [
+          {
+            "target": "I'd like to check out.",
+            "phonetic_hint": "/aɪd laɪk tə tʃek aʊt/ check out 连读",
+            "meaning_zh": "我要退房。"
+          },
+          {
+            "target": "Can I leave my luggage here?",
+            "phonetic_hint": "/kən aɪ liːv maɪ ˈlʌɡɪdʒ hɪr/ luggage 重读",
+            "meaning_zh": "我可以把行李寄存在这里吗？"
+          },
+          {
+            "target": "Could you call me a taxi?",
+            "phonetic_hint": "/kʊdʒu kɔːl mi ə ˈtæksi/ call me 连读",
+            "meaning_zh": "可以帮我叫出租车吗？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w07_s01",
+      "week": 7,
+      "title": "药店买药",
+      "goal": "描述轻微感冒或头痛症状，询问非处方药用法和服用频率。",
+      "ai_role": "社区药店药剂师",
+      "setting": "住宅区内的连锁药店",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "감기약 주세요.",
+            "phonetic_hint": "[감기약 주세요] 감기약을 붙여서",
+            "meaning_zh": "请给我感冒药。"
+          },
+          {
+            "target": "하루에 몇 번 먹어요?",
+            "phonetic_hint": "[하루에 몇 번 머거요] 먹어요 연음",
+            "meaning_zh": "一天吃几次？"
+          },
+          {
+            "target": "이 약은 졸려요?",
+            "phonetic_hint": "[이 야근 졸려요] 약은 연음",
+            "meaning_zh": "这个药会让人犯困吗？"
+          }
+        ],
+        "en": [
+          {
+            "target": "Do you have cold medicine?",
+            "phonetic_hint": "/də jə hæv koʊld ˈmedɪsɪn/ cold medicine 重读",
+            "meaning_zh": "有感冒药吗？"
+          },
+          {
+            "target": "How often should I take it?",
+            "phonetic_hint": "/haʊ ˈɔːfən ʃʊd aɪ teɪk ɪt/ take it 连读",
+            "meaning_zh": "我多久吃一次？"
+          },
+          {
+            "target": "Does this make you sleepy?",
+            "phonetic_hint": "/dʌz ðɪs meɪk jə ˈsliːpi/ sleepy 重读",
+            "meaning_zh": "这个会让人犯困吗？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w07_s02",
+      "week": 7,
+      "title": "诊所描述症状",
+      "goal": "在诊所前台预约，并向医生说明症状持续多久、什么时候最严重。",
+      "ai_role": "社区诊所的医生",
+      "setting": "需要当天看诊的社区诊所",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "머리가 아파요.",
+            "phonetic_hint": "[머리가 아파요] 머리가를 붙여서",
+            "meaning_zh": "我头疼。"
+          },
+          {
+            "target": "이틀 전부터 아팠어요.",
+            "phonetic_hint": "[이틀 전부터 아팠써요] 전부터를 붙여서",
+            "meaning_zh": "从两天前开始疼。"
+          },
+          {
+            "target": "진찰받고 싶어요.",
+            "phonetic_hint": "[진찰받꼬 시퍼요] 받고의 ㄷ 받침",
+            "meaning_zh": "我想看医生。"
+          }
+        ],
+        "en": [
+          {
+            "target": "I have a headache.",
+            "phonetic_hint": "/aɪ hæv ə ˈhedeɪk/ headache 重读",
+            "meaning_zh": "我头疼。"
+          },
+          {
+            "target": "It started two days ago.",
+            "phonetic_hint": "/ɪt ˈstɑːrtɪd tuː deɪz əˈɡoʊ/ started 重读",
+            "meaning_zh": "两天前开始的。"
+          },
+          {
+            "target": "I'd like to see a doctor.",
+            "phonetic_hint": "/aɪd laɪk tə siː ə ˈdɑːktər/ see a 连读",
+            "meaning_zh": "我想看医生。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w07_s03",
+      "week": 7,
+      "title": "过敏与紧急情况",
+      "goal": "明确说明过敏史，并在突发不适时请求紧急帮助、说明所在位置。",
+      "ai_role": "商场服务台工作人员兼急救联络员",
+      "setting": "购物中心服务台，情况有些紧急",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "알레르기가 있어요.",
+            "phonetic_hint": "[알레르기가 이써요] 알레르기가를 붙여서",
+            "meaning_zh": "我有过敏。"
+          },
+          {
+            "target": "숨쉬기가 힘들어요.",
+            "phonetic_hint": "[숨쉬기가 힘들어요] 숨쉬기를 또박또박",
+            "meaning_zh": "我呼吸困难。"
+          },
+          {
+            "target": "도와주세요!",
+            "phonetic_hint": "[도와주세요] 도와주세요를 크게",
+            "meaning_zh": "请帮帮我！"
+          }
+        ],
+        "en": [
+          {
+            "target": "I have an allergy.",
+            "phonetic_hint": "/aɪ hæv ən ˈælɜːrdʒi/ allergy 重读",
+            "meaning_zh": "我有过敏。"
+          },
+          {
+            "target": "I can't breathe well.",
+            "phonetic_hint": "/aɪ kænt briːð wel/ can't 重读",
+            "meaning_zh": "我呼吸不畅。"
+          },
+          {
+            "target": "Please help me!",
+            "phonetic_hint": "/pliːz help miː/ help 重读",
+            "meaning_zh": "请帮帮我！"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w08_s01",
+      "week": 8,
+      "title": "服装试穿尺码",
+      "goal": "询问是否有合适尺码、请求试穿，并表达颜色或版型是否合适。",
+      "ai_role": "快时尚服装店店员",
+      "setting": "周末的商场服装店",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "이거 입어 봐도 돼요?",
+            "phonetic_hint": "[이거 이버 봐도 돼요] 입어 연음",
+            "meaning_zh": "可以试穿这个吗？"
+          },
+          {
+            "target": "더 큰 사이즈 있어요?",
+            "phonetic_hint": "[더 큰 사이즈 이써요] 큰 사이즈를 붙여서",
+            "meaning_zh": "有大一号的吗？"
+          },
+          {
+            "target": "다른 색상 있어요?",
+            "phonetic_hint": "[다른 색상 이써요] 색상을 붙여서",
+            "meaning_zh": "有别的颜色吗？"
+          }
+        ],
+        "en": [
+          {
+            "target": "Can I try this on?",
+            "phonetic_hint": "/kən aɪ traɪ ðɪs ɑːn/ try this 连读",
+            "meaning_zh": "我可以试穿这个吗？"
+          },
+          {
+            "target": "Do you have a bigger size?",
+            "phonetic_hint": "/də jə hæv ə ˈbɪɡər saɪz/ bigger 重读",
+            "meaning_zh": "有大一号的吗？"
+          },
+          {
+            "target": "Do you have another color?",
+            "phonetic_hint": "/də jə hæv əˈnʌðər ˈkʌlər/ another color 连读",
+            "meaning_zh": "有别的颜色吗？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w08_s02",
+      "week": 8,
+      "title": "理发与简单服务",
+      "goal": "向理发师说明想要的长度和基本发型，确认价格与所需时间。",
+      "ai_role": "社区理发店理发师",
+      "setting": "需要临时剪发的街边理发店",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "머리 좀 잘라 주세요.",
+            "phonetic_hint": "[머리 좀 잘라 주세요] 머리를 붙여서",
+            "meaning_zh": "请帮我剪一下头发。"
+          },
+          {
+            "target": "조금만 잘라 주세요.",
+            "phonetic_hint": "[조금만 잘라 주세요] 조금만을 또박또박",
+            "meaning_zh": "请只剪一点。"
+          },
+          {
+            "target": "얼마예요?",
+            "phonetic_hint": "[얼마예요] 끝을 살짝 올림",
+            "meaning_zh": "多少钱？"
+          }
+        ],
+        "en": [
+          {
+            "target": "I'd like a haircut.",
+            "phonetic_hint": "/aɪd laɪk ə ˈherkʌt/ haircut 重读",
+            "meaning_zh": "我想剪头发。"
+          },
+          {
+            "target": "Just a little off, please.",
+            "phonetic_hint": "/dʒʌst ə ˈlɪtəl ɔːf pliːz/ little off 连读",
+            "meaning_zh": "请只剪一点。"
+          },
+          {
+            "target": "How much is it?",
+            "phonetic_hint": "/haʊ ˈmʌtʃ ɪz ɪt/ how much 重读",
+            "meaning_zh": "多少钱？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w08_s03",
+      "week": 8,
+      "title": "手机卡与网络问题",
+      "goal": "购买短期手机卡或流量套餐，描述网络故障并询问解决办法。",
+      "ai_role": "电信营业厅工作人员",
+      "setting": "市中心电信营业厅",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "유심을 사고 싶어요.",
+            "phonetic_hint": "[유시믈 사고 시퍼요] 유심을 연음",
+            "meaning_zh": "我想买 SIM 卡。"
+          },
+          {
+            "target": "데이터가 안 돼요.",
+            "phonetic_hint": "[데이터가 안 돼요] 데이터가를 붙여서",
+            "meaning_zh": "流量用不了。"
+          },
+          {
+            "target": "도와주실 수 있어요?",
+            "phonetic_hint": "[도와주실 수 이써요] 주실 수를 붙여서",
+            "meaning_zh": "您能帮我吗？"
+          }
+        ],
+        "en": [
+          {
+            "target": "I'd like to buy a SIM card.",
+            "phonetic_hint": "/aɪd laɪk tə baɪ ə ˈsɪm kɑːrd/ SIM card 重读",
+            "meaning_zh": "我想买一张 SIM 卡。"
+          },
+          {
+            "target": "My data isn't working.",
+            "phonetic_hint": "/maɪ ˈdeɪtə ˈɪzənt ˈwɜːrkɪŋ/ isn't 弱读",
+            "meaning_zh": "我的流量用不了。"
+          },
+          {
+            "target": "Can you help me?",
+            "phonetic_hint": "/kən jə help miː/ help me 连读",
+            "meaning_zh": "你能帮我吗？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w09_s01",
+      "week": 9,
+      "title": "邀请与约时间",
+      "goal": "邀请对方周末一起吃饭或喝咖啡，提出两个时间选项并确认最终安排。",
+      "ai_role": "刚认识不久、聊得来的本地朋友",
+      "setting": "下班后的咖啡馆门口",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "주말에 시간 있어요?",
+            "phonetic_hint": "[주말레 시간 이써요] 주말에 연음",
+            "meaning_zh": "周末有空吗？"
+          },
+          {
+            "target": "같이 커피 마실래요?",
+            "phonetic_hint": "[같이 커피 마실래요] 마실래요 끝을 올림",
+            "meaning_zh": "要一起喝咖啡吗？"
+          },
+          {
+            "target": "토요일 어때요?",
+            "phonetic_hint": "[토요일 어때요] 토요일을 붙여서",
+            "meaning_zh": "星期六怎么样？"
+          }
+        ],
+        "en": [
+          {
+            "target": "Are you free this weekend?",
+            "phonetic_hint": "/ər jə friː ðɪs ˈwiːkend/ are you 连读",
+            "meaning_zh": "这个周末有空吗？"
+          },
+          {
+            "target": "Want to grab a coffee?",
+            "phonetic_hint": "/wɑnt tə ɡræb ə ˈkɔːfi/ want to 连读",
+            "meaning_zh": "要一起喝杯咖啡吗？"
+          },
+          {
+            "target": "How about Saturday?",
+            "phonetic_hint": "/haʊ əˈbaʊt ˈsætərdeɪ/ about 弱读",
+            "meaning_zh": "星期六怎么样？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w09_s02",
+      "week": 9,
+      "title": "闲聊兴趣与周末",
+      "goal": "和对方聊兴趣爱好、最近看的电影或周末计划，并至少追问一次细节。",
+      "ai_role": "健身房认识的同龄朋友",
+      "setting": "健身后休息区",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "취미가 뭐예요?",
+            "phonetic_hint": "[취미가 뭐예요] 취미가를 붙여서",
+            "meaning_zh": "你的爱好是什么？"
+          },
+          {
+            "target": "저는 영화 보는 걸 좋아해요.",
+            "phonetic_hint": "[저는 영화 보는 걸 조아해요] 보는 걸 연음",
+            "meaning_zh": "我喜欢看电影。"
+          },
+          {
+            "target": "주말에 뭐 해요?",
+            "phonetic_hint": "[주말레 뭐 해요] 주말에 연음",
+            "meaning_zh": "周末做什么？"
+          }
+        ],
+        "en": [
+          {
+            "target": "What do you do for fun?",
+            "phonetic_hint": "/wʌt də jə duː fər fʌn/ do you 弱读",
+            "meaning_zh": "你平时喜欢做什么？"
+          },
+          {
+            "target": "I like watching movies.",
+            "phonetic_hint": "/aɪ laɪk ˈwɑːtʃɪŋ ˈmuːviz/ watching movies 重读",
+            "meaning_zh": "我喜欢看电影。"
+          },
+          {
+            "target": "What are you up to this weekend?",
+            "phonetic_hint": "/wʌt ər jə ʌp tə ðɪs ˈwiːkend/ up to 连读",
+            "meaning_zh": "这个周末打算做什么？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w09_s03",
+      "week": 9,
+      "title": "礼貌拒绝与改约",
+      "goal": "因为临时有事礼貌拒绝一次邀请，解释原因并主动提出改约时间。",
+      "ai_role": "已经约好见面的朋友",
+      "setting": "临近约定时间的手机通话",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "미안해요, 못 갈 것 같아요.",
+            "phonetic_hint": "[미아내요, 몯 갈 걷 가타요] 못 갈 것 같아요의 받침",
+            "meaning_zh": "抱歉，我好像去不了。"
+          },
+          {
+            "target": "다음에 같이 가요.",
+            "phonetic_hint": "[다으메 같이 가요] 다음에 연음",
+            "meaning_zh": "下次一起去吧。"
+          },
+          {
+            "target": "다른 날은 어때요?",
+            "phonetic_hint": "[다른 나른 어때요] 날은 연음",
+            "meaning_zh": "换一天怎么样？"
+          }
+        ],
+        "en": [
+          {
+            "target": "Sorry, I can't make it.",
+            "phonetic_hint": "/ˈsɑːri aɪ kænt meɪk ɪt/ can't 重读",
+            "meaning_zh": "抱歉，我去不了。"
+          },
+          {
+            "target": "Let's do it next time.",
+            "phonetic_hint": "/lets duː ɪt nekst taɪm/ do it 连读",
+            "meaning_zh": "下次再去吧。"
+          },
+          {
+            "target": "How about another day?",
+            "phonetic_hint": "/haʊ əˈbaʊt əˈnʌðər deɪ/ another day 连读",
+            "meaning_zh": "换一天怎么样？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w10_s01",
+      "week": 10,
+      "title": "银行开户与取钱",
+      "goal": "询问开立日常账户需要什么材料，或遇到 ATM 无法取款时寻求柜台帮助。",
+      "ai_role": "银行大堂经理",
+      "setting": "工作日中午的银行网点",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "통장을 만들고 싶어요.",
+            "phonetic_hint": "[통장을 만드리고 시퍼요] 통장을 연음",
+            "meaning_zh": "我想开个账户。"
+          },
+          {
+            "target": "신분증이 필요해요?",
+            "phonetic_hint": "[신분증이 피료해요] 신분증이 연음",
+            "meaning_zh": "需要身份证件吗？"
+          },
+          {
+            "target": "현금을 찾고 싶어요.",
+            "phonetic_hint": "[현그믈 차고 시퍼요] 현금을 연음",
+            "meaning_zh": "我想取现金。"
+          }
+        ],
+        "en": [
+          {
+            "target": "I'd like to open an account.",
+            "phonetic_hint": "/aɪd laɪk tə ˈoʊpən ən əˈkaʊnt/ open an 连读",
+            "meaning_zh": "我想开一个账户。"
+          },
+          {
+            "target": "Do I need an ID?",
+            "phonetic_hint": "/duː aɪ niːd ən ˈaɪ diː/ need an 连读",
+            "meaning_zh": "需要身份证件吗？"
+          },
+          {
+            "target": "I'd like to withdraw cash.",
+            "phonetic_hint": "/aɪd laɪk tə wɪðˈdrɔː kæʃ/ withdraw 重读",
+            "meaning_zh": "我想取现金。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w10_s02",
+      "week": 10,
+      "title": "邮局寄件",
+      "goal": "寄一个小包裹，询问寄送方式和价格，确认大概几天能到。",
+      "ai_role": "邮局柜台工作人员",
+      "setting": "社区邮局寄件窗口",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "이걸 보내고 싶어요.",
+            "phonetic_hint": "[이걸 보내고 시퍼요] 이걸을 붙여서",
+            "meaning_zh": "我想寄这个。"
+          },
+          {
+            "target": "얼마나 걸려요?",
+            "phonetic_hint": "[얼마나 걸려요] 끝을 살짝 올림",
+            "meaning_zh": "要多久？"
+          },
+          {
+            "target": "제일 빠른 방법으로 보내 주세요.",
+            "phonetic_hint": "[제일 빠른 방버브로 보내 주세요] 방법으로 연음",
+            "meaning_zh": "请用最快的方式寄。"
+          }
+        ],
+        "en": [
+          {
+            "target": "I'd like to send this.",
+            "phonetic_hint": "/aɪd laɪk tə send ðɪs/ send this 连读",
+            "meaning_zh": "我想寄这个。"
+          },
+          {
+            "target": "How long will it take?",
+            "phonetic_hint": "/haʊ ˈlɔːŋ wɪl ɪt ˈteɪk/ how long 重读",
+            "meaning_zh": "要多久？"
+          },
+          {
+            "target": "The fastest way, please.",
+            "phonetic_hint": "/ðə ˈfæstɪst weɪ pliːz/ fastest 重读",
+            "meaning_zh": "请用最快的方式。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w10_s03",
+      "week": 10,
+      "title": "租房看房",
+      "goal": "预约看房，询问月租、押金、包含费用和最短租期，并约好见面时间。",
+      "ai_role": "带看公寓的房屋中介",
+      "setting": "电话咨询一套即将出租的单间",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "방을 보고 싶어요.",
+            "phonetic_hint": "[방을 보고 시퍼요] 방을을 붙여서",
+            "meaning_zh": "我想看房。"
+          },
+          {
+            "target": "월세가 얼마예요?",
+            "phonetic_hint": "[월쎄가 얼마예요] 월세가의 ㄹ 받침",
+            "meaning_zh": "月租多少？"
+          },
+          {
+            "target": "보증금은 얼마예요?",
+            "phonetic_hint": "[보증그믄 얼마예요] 보증금은 연음",
+            "meaning_zh": "押金多少？"
+          }
+        ],
+        "en": [
+          {
+            "target": "I'd like to see the apartment.",
+            "phonetic_hint": "/aɪd laɪk tə siː ði əˈpɑːrtmənt/ see the 连读",
+            "meaning_zh": "我想看看这套公寓。"
+          },
+          {
+            "target": "How much is the rent?",
+            "phonetic_hint": "/haʊ mʌtʃ ɪz ðə rent/ how much 重读",
+            "meaning_zh": "租金多少？"
+          },
+          {
+            "target": "How much is the deposit?",
+            "phonetic_hint": "/haʊ mʌtʃ ɪz ðə dɪˈpɑːzɪt/ deposit 重读",
+            "meaning_zh": "押金多少？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w11_s01",
+      "week": 11,
+      "title": "职场自我介绍与寒暄",
+      "goal": "在新团队面前做 30 秒自我介绍，和同事寒暄并记住对方的名字与职责。",
+      "ai_role": "新团队里负责带你的同事",
+      "setting": "第一次到办公室报到的上午",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "안녕하세요, 오늘부터 일하게 됐어요.",
+            "phonetic_hint": "[안녕하세요, 오느르부터 일하게 돼써요] 오늘부터 연음",
+            "meaning_zh": "你好，我从今天开始在这里工作。"
+          },
+          {
+            "target": "잘 부탁드립니다.",
+            "phonetic_hint": "[잘 부탁뜨립니다] 부탁드립니다의 경음화",
+            "meaning_zh": "请多关照。"
+          },
+          {
+            "target": "모르는 게 많아요.",
+            "phonetic_hint": "[모르는 게 마나요] 게 많아요 연음",
+            "meaning_zh": "我还有很多不懂的。"
+          }
+        ],
+        "en": [
+          {
+            "target": "Hi, I'm new to the team.",
+            "phonetic_hint": "/haɪ aɪm nuː tə ðə tiːm/ new to 连读",
+            "meaning_zh": "嗨，我是团队新成员。"
+          },
+          {
+            "target": "Nice to meet you all.",
+            "phonetic_hint": "/naɪs tə ˈmiːt juː ɔːl/ meet you 连读",
+            "meaning_zh": "很高兴认识大家。"
+          },
+          {
+            "target": "I'm still learning.",
+            "phonetic_hint": "/aɪm stɪl ˈlɜːrnɪŋ/ still 重读",
+            "meaning_zh": "我还在学习。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w11_s02",
+      "week": 11,
+      "title": "开会确认任务",
+      "goal": "在简短会议中确认自己负责的任务、截止时间和交付方式，没听清时礼貌追问。",
+      "ai_role": "项目负责人",
+      "setting": "线上项目例会开始前",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "제가 할 일이 뭐예요?",
+            "phonetic_hint": "[제가 할 일리 뭐예요] 일이 연음",
+            "meaning_zh": "我要做什么？"
+          },
+          {
+            "target": "언제까지 하면 돼요?",
+            "phonetic_hint": "[언제까지 하면 돼요] 언제까지를 붙여서",
+            "meaning_zh": "要什么时候之前做完？"
+          },
+          {
+            "target": "이해했어요.",
+            "phonetic_hint": "[이해해써요] ㅆ 받침을 짧게",
+            "meaning_zh": "我明白了。"
+          }
+        ],
+        "en": [
+          {
+            "target": "Just to confirm...",
+            "phonetic_hint": "/dʒʌst tə kənˈfɜːrm/ just to 连读",
+            "meaning_zh": "我确认一下……"
+          },
+          {
+            "target": "What's my deadline?",
+            "phonetic_hint": "/wʌts maɪ ˈdedlaɪn/ deadline 重读",
+            "meaning_zh": "我的截止时间是什么时候？"
+          },
+          {
+            "target": "Got it, thanks.",
+            "phonetic_hint": "/ɡɑːt ɪt θæŋks/ got it 连读",
+            "meaning_zh": "明白了，谢谢。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w11_s03",
+      "week": 11,
+      "title": "丢东西与报警求助",
+      "goal": "向警方或商场客服说明丢失物品的特征、最后一次见到的时间和地点。",
+      "ai_role": "商场客服中心的失物招领工作人员",
+      "setting": "发现钱包丢失后的商场服务台",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "지갑을 잃어버렸어요.",
+            "phonetic_hint": "[지가블 이러버렸어요] 지갑을 연음",
+            "meaning_zh": "我钱包丢了。"
+          },
+          {
+            "target": "여기서 잃어버렸어요.",
+            "phonetic_hint": "[여기서 이러버렸어요] 잃어버렸어요를 붙여서",
+            "meaning_zh": "我是在这里丢的。"
+          },
+          {
+            "target": "경찰에 신고하고 싶어요.",
+            "phonetic_hint": "[경찰레 신고하고 시퍼요] 경찰에 연음",
+            "meaning_zh": "我想报警。"
+          }
+        ],
+        "en": [
+          {
+            "target": "I lost my wallet.",
+            "phonetic_hint": "/aɪ lɔːst maɪ ˈwɑːlɪt/ lost 重读",
+            "meaning_zh": "我钱包丢了。"
+          },
+          {
+            "target": "I think I left it here.",
+            "phonetic_hint": "/aɪ θɪŋk aɪ left ɪt hɪr/ left it 连读",
+            "meaning_zh": "我觉得是落在这里了。"
+          },
+          {
+            "target": "I'd like to report it.",
+            "phonetic_hint": "/aɪd laɪk tə rɪˈpɔːrt ɪt/ report 重读",
+            "meaning_zh": "我想报案。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12_s01",
+      "week": 12,
+      "title": "一日行程规划",
+      "goal": "和旅伴用目标语言规划一天行程：上午、午餐、下午景点和晚上安排。",
+      "ai_role": "一起旅行的朋友",
+      "setting": "旅行前一晚的酒店房间",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "오늘 뭐 할까요?",
+            "phonetic_hint": "[오늘 뭐 할까요] 끝을 살짝 올림",
+            "meaning_zh": "今天做什么？"
+          },
+          {
+            "target": "오전에는 어디 갈까요?",
+            "phonetic_hint": "[오저네는 어디 갈까요] 오전에는 연음",
+            "meaning_zh": "上午去哪里？"
+          },
+          {
+            "target": "저는 어디든 좋아요.",
+            "phonetic_hint": "[저는 어디든 조아요] 어디든을 붙여서",
+            "meaning_zh": "我都可以。"
+          }
+        ],
+        "en": [
+          {
+            "target": "What should we do today?",
+            "phonetic_hint": "/wʌt ʃʊd wi duː təˈdeɪ/ should 弱读",
+            "meaning_zh": "今天做什么？"
+          },
+          {
+            "target": "Where should we go first?",
+            "phonetic_hint": "/wer ʃʊd wi ɡoʊ ˈfɜːrst/ first 重读",
+            "meaning_zh": "我们先去哪里？"
+          },
+          {
+            "target": "I'm up for anything.",
+            "phonetic_hint": "/aɪm ʌp fər ˈeniθɪŋ/ up for 连读",
+            "meaning_zh": "我都可以。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12_s02",
+      "week": 12,
+      "title": "处理突发变更",
+      "goal": "因天气或交通原因临时改变计划，打电话取消预订并重新安排时间。",
+      "ai_role": "餐厅或活动预订接线员",
+      "setting": "出发前发现暴雨导致行程受阻",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "오늘은 못 갈 것 같아요.",
+            "phonetic_hint": "[오느른 몯 갈 걷 가타요] 오늘은 연음",
+            "meaning_zh": "今天好像去不了。"
+          },
+          {
+            "target": "예약을 취소하고 싶어요.",
+            "phonetic_hint": "[예약을 취소하고 시퍼요] 예약을 연음",
+            "meaning_zh": "我想取消预订。"
+          },
+          {
+            "target": "다른 시간으로 바꿀 수 있어요?",
+            "phonetic_hint": "[다른 시가느로 바꿀 수 이써요] 시간으로 연음",
+            "meaning_zh": "可以换到别的时间吗？"
+          }
+        ],
+        "en": [
+          {
+            "target": "I can't make it today.",
+            "phonetic_hint": "/aɪ kænt meɪk ɪt təˈdeɪ/ can't 重读",
+            "meaning_zh": "我今天去不了。"
+          },
+          {
+            "target": "I'd like to cancel my reservation.",
+            "phonetic_hint": "/aɪd laɪk tə ˈkænsəl maɪ ˌrezərˈveɪʃən/ cancel 重读",
+            "meaning_zh": "我想取消预订。"
+          },
+          {
+            "target": "Can we change the time?",
+            "phonetic_hint": "/kən wi tʃeɪndʒ ðə taɪm/ change 重读",
+            "meaning_zh": "可以改时间吗？"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12_s03",
+      "week": 12,
+      "title": "90天生存挑战终局",
+      "goal": "从问路、点餐到处理付款问题，连续完成三个真实生活任务并自然结束对话。",
+      "ai_role": "同一天里遇到的店员、路人和服务员（依次切换）",
+      "setting": "独自在城市里完成一日生存挑战",
+      "warmup_phrases": {
+        "ko": [
+          {
+            "target": "실례합니다, 도와주실 수 있어요?",
+            "phonetic_hint": "[실례함니다, 도와주실 수 이써요] 실례합니다의 비음화",
+            "meaning_zh": "打扰一下，您能帮我吗？"
+          },
+          {
+            "target": "다시 말씀해 주세요.",
+            "phonetic_hint": "[다시 말쓰매 주세요] 말씀해 연음",
+            "meaning_zh": "请再说一遍。"
+          },
+          {
+            "target": "감사합니다, 좋은 하루 보내세요.",
+            "phonetic_hint": "[감사함니다, 조은 하루 보내세요] 감사합니다의 비음화",
+            "meaning_zh": "谢谢，祝你今天愉快。"
+          }
+        ],
+        "en": [
+          {
+            "target": "Excuse me, could you help me?",
+            "phonetic_hint": "/ɪkˈskjuːz mi kʊdʒu help miː/ could you 连读",
+            "meaning_zh": "打扰一下，您能帮我吗？"
+          },
+          {
+            "target": "Could you say that again?",
+            "phonetic_hint": "/kʊdʒu ˈseɪ ðæt əˈɡen/ could you 连读",
+            "meaning_zh": "你能再说一遍吗？"
+          },
+          {
+            "target": "Thank you, have a nice day.",
+            "phonetic_hint": "/θæŋk juː hæv ə naɪs deɪ/ have a 连读",
+            "meaning_zh": "谢谢，祝你今天愉快。"
+          }
+        ]
+      }
+    }
+  ]
+}
