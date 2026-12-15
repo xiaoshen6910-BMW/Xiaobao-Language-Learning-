@@ -45,7 +45,7 @@ npm run dev
 http://192.168.1.20:3000
 ```
 
-`/backend-api/*` 由 Next.js 服务端重写代理到 `BACKEND_API_URL`，因此手机不需要直接访问电脑的 `127.0.0.1:8000`，也不会产生跨域问题。
+`/api/*`（以及兼容保留的 `/backend-api/*`）由 Next.js 服务端重写代理到 `BACKEND_API_URL/api/*`，因此 Web 端手机不需要直接访问电脑的 `127.0.0.1:8000`，也不会产生跨域问题。
 
 ### 麦克风与 HTTPS
 
@@ -64,12 +64,14 @@ npm run dev:https
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
 | `BACKEND_API_URL` | `http://127.0.0.1:8000` | Next.js 服务端代理目标 |
+| `NEXT_PUBLIC_API_BASE_URL` | 空（使用相对 `/api`） | 前端直连后端地址（构建时写入），Android/LAN 示例 `http://192.168.1.20:8000` |
+| `BUILD_TARGET` | 空 | 设为 `capacitor` 时 Next.js 静态导出到 `out/` |
 | `ALLOWED_DEV_ORIGINS` | 自动检测本机 IPv4 | 额外的 Next dev HMR 来源，逗号分隔 |
 
 ## 实现说明
 
 - **接口**：调用 `POST /api/chat/start`、`POST /api/chat/turn`、`POST /api/chat/rescue`、`GET /api/progress`、`POST /api/progress/complete`、`GET /api/vocab/due`、`GET /api/vocab/terms`、`POST /api/vocab/add`、`POST /api/vocab/master`、`POST /api/vocab/review` 与 `POST /api/grammar/practice/generate`。
-- **代理**：`/backend-api/*` → `http://127.0.0.1:8000/api/*`。
+- **代理**：`/api/*` 与兼容的 `/backend-api/*` → `http://127.0.0.1:8000/api/*`；设置 `NEXT_PUBLIC_API_BASE_URL` 时前端直接请求 `${NEXT_PUBLIC_API_BASE_URL}/api/*`。
 - **学习内容数据**：发音内置在 `data/pronunciationGuide.ts`；语法按语言和 8 个模块拆分在 `data/grammar/`（含 `nativeMindset.ts`、`moduleGraph.ts`）；词库基础数据在 `data/vocabularyLibrary.ts`，扩展词条在 `data/vocabularyExtra.ts`，等级词库分片、词根档案与多义项数据在 `data/vocabulary/`。全部无额外网络请求（AI 出题除外），点读使用浏览器原生语音。
 - **会话**：每个 `语言 + 场景` 拥有独立对话；切换语言或场景不会串台，也不会丢失当前会话。
 - **自动朗读**：AI 新回复到达后自动播放；部分移动浏览器会限制程序化语音，仍可点击“重听”手动触发。
@@ -81,6 +83,15 @@ npm run sync:scenarios
 
 - **无 TTS 服务依赖**：朗读使用浏览器原生 `speechSynthesis`，点读无需额外网络请求。
 - **无录音上传**：语音输入由浏览器识别为文本，再以 JSON 发送给后端；不向后端上传音频。
+
+## Android APK（Capacitor）
+
+- 配置文件：`capacitor.config.ts`（App 名称 `小宝语言学习`，包名 `com.xiaobao.languagelearning`，`webDir: "out"`）。
+- 静态导出：`npm run build:capacitor`（等价 `BUILD_TARGET=capacitor next build`，输出到 `out/`），全部内置学习内容离线可用；常规 `npm run build` 仍为 Web 模式。
+- 同步 Android 工程：`npx cap sync android` 或 `npm run cap:sync`。
+- Android 工程已配置 `android:usesCleartextTraffic="true"`、`network_security_config.xml` 允许明文 HTTP，以及 WebView 媒体播放/DOM Storage 支持；TopBar 已适配顶部安全区。
+- 云端 APK：推送 `main` 或手动触发 `.github/workflows/android-apk.yml`，可输入 `api_base_url`（如 `http://192.168.1.20:8000`）；Artifact 名称 `xiaobao-language-learning-debug-apk`，保留 14 天，解压下载后安装 `app-debug.apk`。
+- 局域网联调时后端需监听 `0.0.0.0:8000`：`uvicorn backend.main:app --host 0.0.0.0 --port 8000`；后端已允许 Capacitor 与私有局域网 CORS 来源。
 
 ## 检查
 

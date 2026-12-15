@@ -95,6 +95,7 @@ npm run dev
 
 - `DEEPGRAM_API_KEY` / `OPENAI_API_KEY`：后端语音转写（前端原生语音识别不依赖此配置）。
 - `BACKEND_API_URL`：Next.js 代理目标，默认 `http://127.0.0.1:8000`。
+- `NEXT_PUBLIC_API_BASE_URL`：前端直连后端地址（构建时写入）；默认留空使用相对 `/api`（由 Next.js 重写代理），Android 联调示例：`http://192.168.1.20:8000`。
 
 ## 主要接口
 
@@ -130,6 +131,43 @@ npm run validate:content
 ## 浏览器说明
 
 `SpeechRecognition` 需要安全上下文：`localhost` 或 HTTPS。手机通过局域网 HTTP 打开时，麦克风可能不可用，可直接展开键盘输入兜底。TTS 使用浏览器原生 `speechSynthesis`，无额外服务依赖。
+
+## Android APK（Capacitor）
+
+项目已接入 Capacitor Android（App 名称：`小宝语言学习`，包名：`com.xiaobao.languagelearning`），全部词库、语法、发音、词性内容与内置练习会随 APK 离线打包；连接手机与电脑同一局域网后，可配置电脑 IP 联调 AI 对话、FSRS 复习与按需出题。
+
+### 云端自动构建（GitHub Actions）
+
+推送代码到 `main` 后会自动触发 [.github/workflows/android-apk.yml](.github/workflows/android-apk.yml)，也可在 GitHub Actions 页面手动运行 `Build Android APK`：
+
+- 手动触发时可在 `api_base_url` 填入电脑局域网地址，例如 `http://192.168.1.20:8000`；留空则使用静态离线内容（API 走相对 `/api`）。
+- 构建产物 `app-debug.apk` 上传为 Artifact：`xiaobao-language-learning-debug-apk`，保留 14 天。
+- 下载路径：Actions 本次运行页面底部 **Artifacts** → `xiaobao-language-learning-debug-apk` → 解压 ZIP → 安装 `app-debug.apk`。
+
+### 局域网联调
+
+电脑端启动后端监听所有网卡：
+
+```bash
+uvicorn backend.main:app --host 0.0.0.0 --port 8000
+```
+
+确认防火墙允许 8000 端口，并在 GitHub Actions 手动触发 APK 构建时把 `api_base_url` 设为 `http://电脑局域网IP:8000`。后端 CORS 已允许 Capacitor WebView（`http://localhost`、`capacitor://localhost`）及私有局域网来源；Android 已启用 `usesCleartextTraffic` 与 `network_security_config` 允许局域网 HTTP 明文请求。
+
+本地验证静态导出与同步 Android 工程：
+
+```bash
+cd frontend
+npm run build:capacitor
+npx cap sync android
+```
+
+如需本地打包 APK，需安装 Java 17 与 Android SDK 后执行：
+
+```bash
+cd frontend/android
+./gradlew assembleDebug
+```
 
 ## 安全
 

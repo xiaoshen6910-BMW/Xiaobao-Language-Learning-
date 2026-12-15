@@ -631,3 +631,20 @@ def test_generate_grammar_practice_rejects_out_of_range_count(
         },
     )
     assert response.status_code == 422
+
+
+def test_cors_allows_capacitor_and_lan_origins(client: TestClient) -> None:
+    for origin in [
+        "http://localhost",
+        "capacitor://localhost",
+        "http://192.168.1.25:3000",
+    ]:
+        response = client.options(
+            "/healthz",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        assert response.status_code == 200, (origin, response.text)
+        assert response.headers.get("access-control-allow-origin") == origin

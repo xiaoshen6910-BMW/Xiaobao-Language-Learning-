@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   description:
     "韩语 / 英语 90 天听说读私教。盲听对话、即时纠错、认读点词与免打字语音输入。",
   applicationName: "MINGLE 90",
+  manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

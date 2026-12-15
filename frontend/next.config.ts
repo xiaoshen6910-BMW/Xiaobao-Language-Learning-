@@ -25,10 +25,10 @@ function localDevOrigins(): string[] {
   return [...origins];
 }
 
+const isCapacitorBuild = process.env.BUILD_TARGET === "capacitor";
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: localDevOrigins(),
-  cacheComponents: true,
-  partialPrefetching: true,
   poweredByHeader: false,
   turbopack: {
     rules: {
@@ -38,14 +38,27 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  async rewrites() {
-    return [
-      {
-        source: "/backend-api/:path*",
-        destination: `${backendUrl}/api/:path*`,
-      },
-    ];
-  },
+  ...(isCapacitorBuild
+    ? {
+        output: "export" as const,
+        images: { unoptimized: true },
+      }
+    : {
+        cacheComponents: true,
+        partialPrefetching: true,
+        async rewrites() {
+          return [
+            {
+              source: "/api/:path*",
+              destination: `${backendUrl}/api/:path*`,
+            },
+            {
+              source: "/backend-api/:path*",
+              destination: `${backendUrl}/api/:path*`,
+            },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;

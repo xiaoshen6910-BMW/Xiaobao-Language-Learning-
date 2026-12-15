@@ -10,15 +10,21 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "validate:content": "node scripts/validate-content.mjs",
-    "sync:scenarios": "node scripts/sync-scenarios.mjs"
+    "sync:scenarios": "node scripts/sync-scenarios.mjs",
+    "build:capacitor": "BUILD_TARGET=capacitor next build",
+    "cap:sync": "cap sync android",
+    "android:apk": "npm run build:capacitor && cap sync android && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
     "lucide-react": "^1.89.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^6.2.4",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

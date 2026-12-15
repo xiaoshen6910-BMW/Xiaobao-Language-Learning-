@@ -52,7 +52,8 @@ uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 | `DEEPGRAM_API_KEY` | 空 | 推荐用于中韩/中英混杂转写；使用 Nova-3 `language=multi` + `language_hint` |
 | `OPENAI_API_KEY` | 空 | Whisper 备选 |
 | `OPENAI_STT_MODEL` | `whisper-1` | OpenAI 转写模型 |
-| `CORS_ORIGINS` | `http://localhost:3000` | 逗号分隔的前端域名 |
+| `CORS_ORIGINS` | `http://localhost:3000,http://localhost,capacitor://localhost,https://localhost` | 逗号分隔的前端域名；私有局域网 IP 由 `CORS_ORIGIN_REGEX` 默认放行 |
+| `CORS_ORIGIN_REGEX` | 允许 localhost / 私有局域网 / Capacitor WebView | 正则匹配的 CORS 来源 |
 | `MAX_AUDIO_BYTES` | 15728640 | 单次录音上限（15MB） |
 
 `STT_PROVIDER=auto` 的优先级：Deepgram > OpenAI。两者都未配置时，文本接口正常工作，语音接口返回 `503 STT_NOT_CONFIGURED`。

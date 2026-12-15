@@ -39,7 +39,14 @@ class Settings(BaseSettings):
     max_audio_bytes: int = Field(default=15 * 1024 * 1024, ge=1024)
     max_json_body_bytes: int = Field(default=256 * 1024, ge=1024)
 
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = (
+        "http://localhost:3000,http://localhost,capacitor://localhost,https://localhost"
+    )
+    cors_origin_regex: str = (
+        r"^(https?://(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}"
+        r"|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})"
+        r"(:\d+)?|capacitor://localhost|https://localhost)$"
+    )
     log_level: str = "INFO"
 
     @field_validator("database_path", mode="after")

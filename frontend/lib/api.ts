@@ -13,7 +13,14 @@ import type {
   VocabTermsResponse,
 } from "@/lib/types";
 
-const API_PREFIX = process.env.NEXT_PUBLIC_API_PREFIX || "/backend-api";
+const configuredApiBase = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "")
+  .trim()
+  .replace(/\/+$/, "");
+const API_BASE = configuredApiBase
+  ? configuredApiBase.endsWith("/api")
+    ? configuredApiBase
+    : `${configuredApiBase}/api`
+  : "/api";
 
 export class ApiError extends Error {
   status: number;
@@ -57,7 +64,7 @@ async function requestJson<T>(
     ? setTimeout(() => timeoutController.abort(), timeoutMs)
     : null;
   try {
-    response = await fetch(`${API_PREFIX}${path}`, {
+    response = await fetch(`${API_BASE}${path}`, {
       ...init,
       cache: "no-store",
       signal: init?.signal ?? timeoutController?.signal,
