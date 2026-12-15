@@ -4,7 +4,7 @@ import json
 import logging
 from collections.abc import AsyncIterator, Iterable
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS vocab_memory_bank (
     difficulty REAL DEFAULT 5.0,
     next_review_at DATETIME NOT NULL,
     last_reviewed_at DATETIME,
+    mastery_status VARCHAR(16) NOT NULL DEFAULT 'learning',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -101,6 +102,11 @@ async def init_database(
         if "last_reviewed_at" not in columns:
             await database.execute(
                 "ALTER TABLE vocab_memory_bank ADD COLUMN last_reviewed_at DATETIME"
+            )
+        if "mastery_status" not in columns:
+            await database.execute(
+                "ALTER TABLE vocab_memory_bank ADD COLUMN "
+                "mastery_status VARCHAR(16) NOT NULL DEFAULT 'learning'"
             )
 
         now = to_iso()
@@ -178,6 +184,46 @@ async def touch_progress(database_path: Path | str, lang: str) -> None:
         await database.commit()
 
 
+async def mark_scenario_completed(
+    database_path: Path | str, lang: str, scenario_id: str
+) -> dict[str, Any]:
+    """Add a scenario to the language-specific completed list once."""
+    async with _connect(database_path) as database:
+        cursor = await database.execute(
+            """
+            SELECT current_week, completed_scenarios, streak_days, updated_at
+            FROM user_lang_progress
+            WHERE lang = ?
+            """,
+            (lang,),
+        )
+        row = await cursor.fetchone()
+        if row is None:
+            raise RuntimeError(f"无法获取语言进度: {lang}")
+
+        completed = _decode_completed(row["completed_scenarios"])
+        if scenario_id not in completed:
+            completed.append(scenario_id)
+        updated_at = to_iso()
+        await database.execute(
+            """
+            UPDATE user_lang_progress
+            SET completed_scenarios = ?, updated_at = ?
+            WHERE lang = ?
+            """,
+            (json.dumps(completed, ensure_ascii=False), updated_at, lang),
+        )
+        await database.commit()
+
+    return {
+        "lang": lang,
+        "current_week": int(row["current_week"] or 1),
+        "completed_scenarios": completed,
+        "streak_days": int(row["streak_days"] or 0),
+        "updated_at": updated_at,
+    }
+
+
 async def get_due_vocab(
     database_path: Path | str,
     lang: str,
@@ -190,9 +236,11 @@ async def get_due_vocab(
         cursor = await database.execute(
             """
             SELECT id, lang, term, phonetic_hint, meaning_zh, example_sentence,
-                   stability, difficulty, next_review_at, created_at
+                   stability, difficulty, next_review_at, created_at,
+                   mastery_status
             FROM vocab_memory_bank
             WHERE lang = ?
+              AND COALESCE(mastery_status, 'learning') <> 'mastered'
               AND datetime(next_review_at) <= datetime(?)
             ORDER BY datetime(next_review_at) ASC, id ASC
             LIMIT ?
@@ -202,6 +250,195 @@ async def get_due_vocab(
         rows = await cursor.fetchall()
 
     return [dict(row) for row in rows]
+
+
+async def list_vocab_terms(
+    database_path: Path | str, lang: str
+) -> list[str]:
+    async with _connect(database_path) as database:
+        cursor = await database.execute(
+            """
+            SELECT term
+            FROM vocab_memory_bank
+            WHERE lang = ?
+            ORDER BY created_at ASC, id ASC
+            """,
+            (lang,),
+        )
+        rows = await cursor.fetchall()
+    return [str(row["term"]) for row in rows]
+
+
+async def list_vocab_statuses(
+    database_path: Path | str, lang: str
+) -> list[dict[str, Any]]:
+    """Return every saved term with its current learning/mastery state."""
+    async with _connect(database_path) as database:
+        cursor = await database.execute(
+            """
+            SELECT term, COALESCE(mastery_status, 'learning') AS mastery_status
+            FROM vocab_memory_bank
+            WHERE lang = ?
+            ORDER BY created_at ASC, id ASC
+            """,
+            (lang,),
+        )
+        rows = await cursor.fetchall()
+    return [
+        {
+            "term": str(row["term"]),
+            "status": str(row["mastery_status"]),
+        }
+        for row in rows
+    ]
+
+
+async def add_vocab_item_now(
+    database_path: Path | str,
+    *,
+    lang: str,
+    term: str,
+    meaning_zh: str,
+    phonetic_hint: str = "",
+    example_sentence: str = "",
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Add a user-selected term and make it due immediately."""
+    current = to_iso(now)
+    term = term.strip()[:255]
+    meaning = meaning_zh.strip()[:255]
+    if not term or not meaning:
+        raise ValueError("term and meaning_zh are required")
+
+    async with _connect(database_path) as database:
+        cursor = await database.execute(
+            """
+            SELECT id, term, next_review_at
+            FROM vocab_memory_bank
+            WHERE lang = ? AND term COLLATE NOCASE = ?
+            LIMIT 1
+            """,
+            (lang, term),
+        )
+        existing = await cursor.fetchone()
+        if existing is not None:
+            return {
+                "lang": lang,
+                "item_id": int(existing["id"]),
+                "term": str(existing["term"]),
+                "added": False,
+                "already_exists": True,
+                "next_review_at": str(existing["next_review_at"]),
+            }
+
+        cursor = await database.execute(
+            """
+            INSERT INTO vocab_memory_bank
+                (lang, term, phonetic_hint, meaning_zh, example_sentence,
+                 stability, difficulty, next_review_at, created_at)
+            VALUES (?, ?, ?, ?, ?, 1.0, 5.0, ?, ?)
+            """,
+            (
+                lang,
+                term,
+                phonetic_hint.strip()[:255] or None,
+                meaning,
+                example_sentence.strip()[:1000],
+                current,
+                current,
+            ),
+        )
+        await database.commit()
+        item_id = cursor.lastrowid
+
+    return {
+        "lang": lang,
+        "item_id": int(item_id or 0),
+        "term": term,
+        "added": True,
+        "already_exists": False,
+        "next_review_at": current,
+    }
+
+
+async def mark_vocab_item_mastered(
+    database_path: Path | str,
+    *,
+    lang: str,
+    term: str,
+    meaning_zh: str,
+    phonetic_hint: str = "",
+    example_sentence: str = "",
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Mark a term as mastered and keep it out of the due queue.
+
+    The row is created when the learner masters a library entry that was not
+    previously saved, so progress is still represented in the memory bank.
+    """
+    current_dt = now or utc_now()
+    current = to_iso(current_dt)
+    mastered_until = to_iso(current_dt + timedelta(days=3650))
+    term = term.strip()[:255]
+    meaning = meaning_zh.strip()[:255]
+    if not term or not meaning:
+        raise ValueError("term and meaning_zh are required")
+
+    async with _connect(database_path) as database:
+        cursor = await database.execute(
+            """
+            SELECT id, term
+            FROM vocab_memory_bank
+            WHERE lang = ? AND term COLLATE NOCASE = ?
+            LIMIT 1
+            """,
+            (lang, term),
+        )
+        existing = await cursor.fetchone()
+        if existing is not None:
+            item_id = int(existing["id"])
+            await database.execute(
+                """
+                UPDATE vocab_memory_bank
+                SET mastery_status = 'mastered', next_review_at = ?,
+                    last_reviewed_at = ?
+                WHERE id = ? AND lang = ?
+                """,
+                (mastered_until, current, item_id, lang),
+            )
+            already_existed = True
+        else:
+            cursor = await database.execute(
+                """
+                INSERT INTO vocab_memory_bank
+                    (lang, term, phonetic_hint, meaning_zh, example_sentence,
+                     stability, difficulty, next_review_at, mastery_status,
+                     last_reviewed_at, created_at)
+                VALUES (?, ?, ?, ?, ?, 30.0, 3.0, ?, 'mastered', ?, ?)
+                """,
+                (
+                    lang,
+                    term,
+                    phonetic_hint.strip()[:255] or None,
+                    meaning,
+                    example_sentence.strip()[:1000],
+                    mastered_until,
+                    current,
+                    current,
+                ),
+            )
+            item_id = int(cursor.lastrowid or 0)
+            already_existed = False
+        await database.commit()
+
+    return {
+        "lang": lang,
+        "item_id": item_id,
+        "term": term,
+        "mastered": True,
+        "already_existed": already_existed,
+        "next_review_at": mastered_until,
+    }
 
 
 async def save_extracted_vocab(

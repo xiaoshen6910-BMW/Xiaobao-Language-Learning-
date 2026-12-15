@@ -1,8 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   BookOpenCheck,
   Check,
+  Eye,
+  EyeOff,
   Inbox,
   LoaderCircle,
   RefreshCw,
@@ -48,6 +51,29 @@ export function ReviewPanel({
   onReview,
 }: ReviewPanelProps) {
   const meta = LANGUAGE_META[lang];
+  const [revealedIds, setRevealedIds] = useState<Set<number>>(new Set());
+
+  useEffect(() => {
+    const available = new Set(items.map((item) => item.id));
+    setRevealedIds((current) => {
+      const next = new Set(
+        Array.from(current).filter((id) => available.has(id)),
+      );
+      return next.size === current.size ? current : next;
+    });
+  }, [items]);
+
+  const toggleReveal = (itemId: number) => {
+    setRevealedIds((current) => {
+      const next = new Set(current);
+      if (next.has(itemId)) {
+        next.delete(itemId);
+      } else {
+        next.add(itemId);
+      }
+      return next;
+    });
+  };
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -125,6 +151,7 @@ export function ReviewPanel({
             {items.map((item) => {
               const key = `due:${item.id}`;
               const isSpeaking = speakingKey === key;
+              const isRevealed = revealedIds.has(item.id);
               return (
                 <article key={item.id} className="review-card">
                   <div className="flex items-start justify-between gap-2">
@@ -152,13 +179,49 @@ export function ReviewPanel({
                       <Volume2 size={14} />
                     </button>
                   </div>
-                  <p className="mt-2 text-xs leading-5 text-[rgba(var(--fg-rgb),0.55)]">
-                    {item.meaning_zh}
-                  </p>
-                  {item.example_sentence && (
-                    <p className="mt-2 border-l border-[rgba(var(--fg-rgb),0.1)] pl-3 text-[11px] leading-5 text-[rgba(var(--fg-rgb),0.32)]">
-                      {item.example_sentence}
-                    </p>
+                  {isRevealed ? (
+                    <div className="review-revealed">
+                      <p className="text-xs leading-5 text-[rgba(var(--fg-rgb),0.55)]">
+                        {item.meaning_zh}
+                      </p>
+                      {item.example_sentence && (
+                        <p className="mt-2 border-l border-[rgba(var(--fg-rgb),0.1)] pl-3 text-[11px] leading-5 text-[rgba(var(--fg-rgb),0.32)]">
+                          {item.example_sentence}
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => toggleReveal(item.id)}
+                        className="review-reveal"
+                        aria-pressed={true}
+                      >
+                        <EyeOff size={11} />
+                        重新遮住，再回忆一次
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="review-recall">
+                      <div className="review-recall-mark" aria-hidden="true">
+                        ?
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] font-semibold leading-5 text-[rgba(var(--fg-rgb),0.5)]">
+                          先在心里回忆它的意思和例句
+                        </p>
+                        <p className="mt-0.5 text-[9px] leading-4 text-[rgba(var(--fg-rgb),0.3)]">
+                          看完单词先别急着点开，主动回忆一次再核对。
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => toggleReveal(item.id)}
+                        className="review-reveal review-reveal-primary"
+                        aria-pressed={false}
+                      >
+                        <Eye size={11} />
+                        揭晓释义
+                      </button>
+                    </div>
                   )}
 
                   <div className="mt-3 grid grid-cols-2 gap-1.5">

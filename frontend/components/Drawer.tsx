@@ -10,9 +10,17 @@ interface DrawerProps {
   title: string;
   side: "left" | "right";
   children: ReactNode;
+  panelWidthClass?: string;
 }
 
-export function Drawer({ open, onClose, title, side, children }: DrawerProps) {
+export function Drawer({
+  open,
+  onClose,
+  title,
+  side,
+  children,
+  panelWidthClass = "max-w-[360px]",
+}: DrawerProps) {
   const [mounted, setMounted] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -53,7 +61,7 @@ export function Drawer({ open, onClose, title, side, children }: DrawerProps) {
         aria-label="关闭面板"
       />
       <aside
-        className={`drawer-panel absolute top-0 flex h-full w-[88vw] max-w-[360px] flex-col border-[rgba(var(--fg-rgb),0.08)] bg-[rgba(var(--panel-rgb),0.95)] shadow-2xl backdrop-blur-2xl ${
+        className={`drawer-panel absolute top-0 flex h-full w-[88vw] ${panelWidthClass} flex-col border-[rgba(var(--fg-rgb),0.08)] bg-[rgba(var(--panel-rgb),0.95)] shadow-2xl backdrop-blur-2xl ${
           side === "left"
             ? "left-0 border-r drawer-from-left"
             : "right-0 border-l drawer-from-right"

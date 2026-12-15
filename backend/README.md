@@ -4,10 +4,17 @@ FastAPI + SQLite 后端，面向韩语/英语 90 天“日常生存交流”场�
 
 - `POST /api/chat/turn`：文本或语音完成一轮对话，返回严格 JSON 结构的回复、中文翻译、纠错卡、认读高亮、下一句提示、跟读参考句与生词提取。
 - `POST /api/chat/start`：无需用户先输入，AI 主动说场景第一句；用于零基础“让 AI 先开口”流程。
+- `POST /api/chat/rescue`：当前语境卡壳时，返回“继续聊”和“礼貌道别”两条接话建议。
+- `POST /api/grammar/practice/generate`：根据语言、语法模块/知识点、已有题干和可选 `count`（3～5，默认 3），调用 DeepSeek 动态生成 3～5 道带选项、答案与详细解析的新练习。
+- `GET /api/progress` / `POST /api/progress/complete`：读取或手动更新语言隔离的通关进度。
+- `scenario_completed` / `completion_summary_zh`：AI 判断核心任务与道别完成后自动收尾，并写入 `completed_scenarios`。
 - `GET /api/scenarios?lang=ko`：返回 36 个场景及当前语言的 3 句战前热身短句。
 - `GET /api/vocab/due`：按 `lang` 隔离获取当前到期的 FSRS 复习词汇。
+- `GET /api/vocab/terms?lang=ko`：返回当前语言已收藏词条及其 `learning / mastered` 状态，供前端展示“已在词库 / 已掌握”。
+- `POST /api/vocab/add`：手动收藏词条并令其立即到期；`(lang, term)` 已存在时返回 `added=false`、`already_exists=true`，不重复插入。
+- `POST /api/vocab/master`：标记词条已掌握；必要时先写入记忆库，随后将状态设为 `mastered` 并移出今日到期队列。
 - `POST /api/vocab/review`：`again` / `remember` 两种复习操作，更新 FSRS 间隔并立即从今日队列移除。
-- SQLite 自动建表与初始化：`user_lang_progress`、`vocab_memory_bank`、`shadowing_records`。
+- SQLite 自动建表与初始化：`user_lang_progress`、`vocab_memory_bank`（含 `mastery_status`）、`shadowing_records`。
 - 每轮自动把 `new_vocab_extracted` 写入记忆库，把 `has_error=true` 的表达写入影子跟读错题表。
 - 12 周、36 个默认生存场景已写入 `config/scenarios.json`；每个场景包含 `ko` / `en` 各 3 句 `warmup_phrases`。
 
@@ -217,7 +224,7 @@ pip install -r backend/requirements-dev.txt
 pytest -q
 ```
 
-测试使用 Fake LLM/STT，不消耗真实 API 配额。当前覆盖：初始化、文本/语音契约、AI 主动开场、36 场景双语热身、语言隔离、FSRS 到期查询、`again`/`remember` 复习、参数校验、API Key 缺失、提示词渲染、严格 JSON 清洗。当前为 **16 passed**。
+测试使用 Fake LLM/STT，不消耗真实 API 配额。当前覆盖：初始化、文本/语音契约、AI 主动开场、36 场景双语热身、语言隔离、FSRS 到期查询、`again`/`remember` 复习、参数校验、API Key 缺失、提示词渲染、严格 JSON 清洗。当前为 **20 passed**。
 
 ## 设计说明
 

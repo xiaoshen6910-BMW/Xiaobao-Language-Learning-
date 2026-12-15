@@ -34,6 +34,15 @@ export function useSpeechSynthesis() {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const runIdRef = useRef(0);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  const clearPendingStart = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
@@ -50,18 +59,22 @@ export function useSpeechSynthesis() {
     return () => {
       window.speechSynthesis.removeEventListener("voiceschanged", loadVoices);
       runIdRef.current += 1;
+      clearPendingStart();
+      utteranceRef.current = null;
       window.speechSynthesis.cancel();
     };
-  }, []);
+  }, [clearPendingStart]);
 
   const cancel = useCallback(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       return;
     }
     runIdRef.current += 1;
+    clearPendingStart();
+    utteranceRef.current = null;
     window.speechSynthesis.cancel();
     setSpeakingKey(null);
-  }, []);
+  }, [clearPendingStart]);
 
   const speak = useCallback(
     (text: string, options: SpeakOptions): boolean => {
@@ -74,9 +87,10 @@ export function useSpeechSynthesis() {
         return false;
       }
 
+      const synth = window.speechSynthesis;
       const runId = runIdRef.current + 1;
       runIdRef.current = runId;
-      window.speechSynthesis.cancel();
+      clearPendingStart();
 
       const utterance = new SpeechSynthesisUtterance(trimmed);
       utterance.lang = options.lang;
@@ -90,6 +104,8 @@ export function useSpeechSynthesis() {
       }
 
       const key = options.key ?? `speech:${trimmed.slice(0, 32)}`;
+      const wasBusy =
+        synth.speaking || synth.pending || utteranceRef.current !== null;
 
       utterance.onstart = () => {
         if (runIdRef.current === runId) {
@@ -97,25 +113,54 @@ export function useSpeechSynthesis() {
         }
       };
       utterance.onend = () => {
+        if (utteranceRef.current === utterance) {
+          utteranceRef.current = null;
+        }
         if (runIdRef.current === runId) {
           setSpeakingKey(null);
         }
       };
       utterance.onerror = () => {
+        if (utteranceRef.current === utterance) {
+          utteranceRef.current = null;
+        }
         if (runIdRef.current === runId) {
           setSpeakingKey(null);
         }
       };
 
-      try {
-        window.speechSynthesis.speak(utterance);
-      } catch {
-        setSpeakingKey(null);
-        return false;
+      const startSpeaking = () => {
+        if (runIdRef.current !== runId) {
+          return;
+        }
+        utteranceRef.current = utterance;
+        try {
+          if (synth.paused) {
+            synth.resume();
+          }
+          synth.speak(utterance);
+        } catch {
+          if (utteranceRef.current === utterance) {
+            utteranceRef.current = null;
+          }
+          setSpeakingKey(null);
+        }
+      };
+
+      if (wasBusy) {
+        synth.cancel();
+        // Chrome/Safari may swallow a new utterance queued in the same tick
+        // as cancel(); wait one short beat so the previous speech fully stops.
+        timerRef.current = window.setTimeout(() => {
+          timerRef.current = null;
+          startSpeaking();
+        }, 80);
+      } else {
+        startSpeaking();
       }
       return true;
     },
-    [voices],
+    [voices, clearPendingStart],
   );
 
   return { supported, voices, speakingKey, speak, cancel };

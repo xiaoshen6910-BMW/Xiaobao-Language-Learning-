@@ -63,12 +63,15 @@ def test_text_turn_contract_and_memory_persistence(
     assert payload["next_prompt_hint_zh"] == "请跟着我说一遍：이름이 뭐예요?"
     assert payload["suggested_reply_target"] == "이름이 뭐예요?"
     assert payload["suggested_reply_zh"] == "你叫什么名字？"
+    assert payload["scenario_completed"] is False
+    assert payload["completion_summary_zh"] == ""
 
     assert len(fake_llm.calls) == 1
     call = fake_llm.calls[0]
     assert call["scenario"].id == "w01_s01"
     assert call["lang"] == "ko"
     assert call["current_week"] == 1
+    assert call["turn_count"] == 2
     assert call["due_vocab"] == []
     assert len(call["history"]) == 2
     assert call["user_text"] == "안녕하세요, 저는 왕입니다."
@@ -144,6 +147,110 @@ def test_ai_opening_endpoint_needs_no_user_input(
     opening_call = fake_llm.opening_calls[0]
     assert opening_call["lang"] == "ko"
     assert opening_call["scenario"].id == "w01_s01"
+
+
+def test_scenario_completion_updates_language_progress(
+    client: TestClient, fake_llm
+) -> None:
+    fake_llm.reply = fake_llm.reply.model_copy(
+        update={
+            "scenario_completed": True,
+            "completion_summary_zh": "太棒了！你完成了初次见面的实战。",
+            "next_prompt_hint_zh": "",
+            "suggested_reply_target": "",
+            "suggested_reply_zh": "",
+        }
+    )
+
+    response = client.post(
+        "/api/chat/turn",
+        json={
+            "lang": "ko",
+            "scenario_id": "w01_s01",
+            "user_text": "네, 반가웠어요. 안녕히 계세요!",
+            "history": [],
+        },
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["scenario_completed"] is True
+    assert payload["completion_summary_zh"].startswith("太棒了")
+    assert payload["next_prompt_hint_zh"] == ""
+    assert payload["suggested_reply_target"] == ""
+
+    progress = client.get("/api/progress", params={"lang": "ko"})
+    assert progress.status_code == 200
+    assert "w01_s01" in progress.json()["completed_scenarios"]
+    assert "w01_s01" not in (
+        client.get("/api/progress", params={"lang": "en"}).json()[
+            "completed_scenarios"
+        ]
+    )
+
+
+def test_manual_scenario_completion_endpoint(client: TestClient) -> None:
+    response = client.post(
+        "/api/progress/complete",
+        json={"lang": "ko", "scenario_id": "w02_s01"},
+    )
+    assert response.status_code == 200, response.text
+    assert "w02_s01" in response.json()["completed_scenarios"]
+
+    progress = client.get("/api/progress", params={"lang": "ko"})
+    assert "w02_s01" in progress.json()["completed_scenarios"]
+
+    missing = client.post(
+        "/api/progress/complete",
+        json={"lang": "ko", "scenario_id": "missing_scene"},
+    )
+    assert missing.status_code == 404
+
+
+def test_rescue_endpoint_returns_continue_and_goodbye_options(
+    client: TestClient, fake_llm
+) -> None:
+    response = client.post(
+        "/api/chat/rescue",
+        json={
+            "lang": "ko",
+            "scenario_id": "w01_s01",
+            "history": [
+                {"role": "assistant", "content": "처음 뵙겠습니다!"},
+                {
+                    "role": "user",
+                    "content": "네, 만나서 반갑습니다.",
+                },
+            ],
+        },
+    )
+    assert response.status_code == 200, response.text
+    suggestions = response.json()["suggestions"]
+    assert [item["tone"] for item in suggestions] == ["continue", "goodbye"]
+    assert all(item["target"] for item in suggestions)
+    assert all(item["meaning_zh"] for item in suggestions)
+
+    assert len(fake_llm.rescue_calls) == 1
+    assert fake_llm.rescue_calls[0]["scenario"].id == "w01_s01"
+    assert fake_llm.rescue_calls[0]["turn_count"] == 2
+
+
+def test_opening_never_marks_scenario_completed(
+    client: TestClient, fake_llm
+) -> None:
+    fake_llm.reply = fake_llm.reply.model_copy(
+        update={
+            "scenario_completed": True,
+            "completion_summary_zh": "不应出现在开场",
+        }
+    )
+    response = client.post(
+        "/api/chat/start",
+        json={"lang": "ko", "scenario_id": "w01_s01"},
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["scenario_completed"] is False
+    assert payload["completion_summary_zh"] == ""
 
 
 def test_voice_turn_uses_stt_and_rejects_missing_audio(
@@ -271,6 +378,106 @@ def test_vocab_review_actions_remove_due_items(
     assert wrong_lang.json()["detail"]["code"] == "VOCAB_NOT_FOUND"
 
 
+def test_add_vocab_to_review_makes_it_due_immediately(
+    client: TestClient,
+) -> None:
+    response = client.post(
+        "/api/vocab/add",
+        json={
+            "lang": "en",
+            "term": "see you around",
+            "meaning_zh": "回头见",
+            "phonetic_hint": "/siː jə əˈraʊnd/",
+            "example_sentence": "See you around!",
+        },
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["added"] is True
+    assert payload["already_exists"] is False
+    item_id = payload["item_id"]
+
+    due = client.get("/api/vocab/due", params={"lang": "en"})
+    assert due.status_code == 200
+    assert any(item["id"] == item_id for item in due.json()["items"])
+
+    terms = client.get("/api/vocab/terms", params={"lang": "en"})
+    assert terms.status_code == 200
+    assert "see you around" in terms.json()["terms"]
+
+    duplicate = client.post(
+        "/api/vocab/add",
+        json={
+            "lang": "en",
+            "term": "See You Around",
+            "meaning_zh": "回头见",
+            "example_sentence": "See you around!",
+        },
+    )
+    assert duplicate.status_code == 200
+    assert duplicate.json()["added"] is False
+    assert duplicate.json()["already_exists"] is True
+    assert duplicate.json()["item_id"] == item_id
+
+
+def test_mark_vocab_mastered_removes_it_from_due_and_reports_status(
+    client: TestClient,
+) -> None:
+    added = client.post(
+        "/api/vocab/add",
+        json={
+            "lang": "en",
+            "term": "resilient",
+            "meaning_zh": "有韧性的",
+            "phonetic_hint": "/rɪˈzɪliənt/",
+            "example_sentence": "She stayed resilient after the setback.",
+        },
+    )
+    assert added.status_code == 200, added.text
+    item_id = added.json()["item_id"]
+
+    mastered = client.post(
+        "/api/vocab/master",
+        json={
+            "lang": "en",
+            "term": "Resilient",
+            "meaning_zh": "有韧性的",
+            "phonetic_hint": "/rɪˈzɪliənt/",
+            "example_sentence": "She stayed resilient after the setback.",
+        },
+    )
+    assert mastered.status_code == 200, mastered.text
+    payload = mastered.json()
+    assert payload["mastered"] is True
+    assert payload["already_existed"] is True
+    assert payload["item_id"] == item_id
+
+    due = client.get("/api/vocab/due", params={"lang": "en"})
+    assert due.status_code == 200
+    assert all(item["id"] != item_id for item in due.json()["items"])
+
+    terms = client.get("/api/vocab/terms", params={"lang": "en"})
+    assert terms.status_code == 200
+    statuses = {
+        item["term"].lower(): item["status"] for item in terms.json()["items"]
+    }
+    assert statuses["resilient"] == "mastered"
+
+    # Mastering a library word creates the memory-bank row when needed.
+    fresh = client.post(
+        "/api/vocab/master",
+        json={
+            "lang": "ko",
+            "term": "꾸준히",
+            "meaning_zh": "坚持不懈地",
+            "example_sentence": "매일 꾸준히 공부해요.",
+        },
+    )
+    assert fresh.status_code == 200, fresh.text
+    assert fresh.json()["already_existed"] is False
+    assert fresh.json()["mastered"] is True
+
+
 def test_request_validation_and_scenario_errors(client: TestClient) -> None:
     assert (
         client.get("/api/vocab/due", params={"lang": "zh"}).status_code == 422
@@ -343,3 +550,84 @@ def test_voice_without_stt_provider_returns_503(settings: Settings) -> None:
         )
     assert response.status_code == 503
     assert response.json()["detail"]["code"] == "STT_NOT_CONFIGURED"
+
+
+def test_generate_grammar_practice_returns_three_questions(
+    client: TestClient, fake_llm
+) -> None:
+    response = client.post(
+        "/api/grammar/practice/generate",
+        json={
+            "lang": "en",
+            "module_title": "be 动词与一般现在时",
+            "point_title": "一般现在时与第三人称单数 -s",
+            "point_formula": "he/she/it + 动词-s",
+            "point_explanation": "第三人称单数一般现在时动词加 s。",
+            "existing_stems": ["She ___ coffee every morning."],
+        },
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["lang"] == "en"
+    assert len(payload["questions"]) == 3
+    for question in payload["questions"]:
+        assert 3 <= len(question["options"]) <= 4
+        assert 0 <= question["answer"] < len(question["options"])
+        assert question["explanation"]
+        assert question["review_term"]
+    assert fake_llm.practice_calls
+    assert fake_llm.practice_calls[0]["lang"] == "en"
+    assert fake_llm.practice_calls[0]["existing_stems"] == [
+        "She ___ coffee every morning."
+    ]
+
+
+def test_generate_grammar_practice_requires_fields(client: TestClient) -> None:
+    response = client.post(
+        "/api/grammar/practice/generate",
+        json={"lang": "en", "module_title": "", "point_title": "时态"},
+    )
+    assert response.status_code == 422
+
+
+def test_generate_grammar_practice_returns_five_questions_when_requested(
+    client: TestClient, fake_llm
+) -> None:
+    response = client.post(
+        "/api/grammar/practice/generate",
+        json={
+            "lang": "en",
+            "module_title": "英语词性判断指南",
+            "point_title": "综合词性判断练习",
+            "point_formula": "看词尾规律 + 看句子坑位 + 结合语境搭配",
+            "point_explanation": "判断英语单词词性。",
+            "existing_stems": ["The final ___ was difficult to make."],
+            "count": 5,
+        },
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert len(payload["questions"]) == 5
+    assert [question["id"] for question in payload["questions"]] == [
+        "gen-1",
+        "gen-2",
+        "gen-3",
+        "gen-4",
+        "gen-5",
+    ]
+    assert fake_llm.practice_calls[-1]["count"] == 5
+
+
+def test_generate_grammar_practice_rejects_out_of_range_count(
+    client: TestClient,
+) -> None:
+    response = client.post(
+        "/api/grammar/practice/generate",
+        json={
+            "lang": "en",
+            "module_title": "词性判断",
+            "point_title": "综合练习",
+            "count": 6,
+        },
+    )
+    assert response.status_code == 422

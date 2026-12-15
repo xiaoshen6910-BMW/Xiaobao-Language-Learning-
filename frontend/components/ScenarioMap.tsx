@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, CircleDot, Route } from "lucide-react";
+import { Check, ChevronDown, CircleDot, Route } from "lucide-react";
 
 import { LANGUAGE_META } from "@/lib/languages";
 import {
@@ -15,6 +15,7 @@ import type { Lang } from "@/lib/types";
 interface ScenarioMapProps {
   lang: Lang;
   selectedId: string;
+  completedIds: string[];
   onSelect: (id: string) => void;
   disabled?: boolean;
 }
@@ -22,11 +23,16 @@ interface ScenarioMapProps {
 export function ScenarioMap({
   lang,
   selectedId,
+  completedIds,
   onSelect,
   disabled,
 }: ScenarioMapProps) {
   const meta = LANGUAGE_META[lang];
   const selectedScenario = getScenario(selectedId);
+  const completedSet = useMemo(
+    () => new Set(completedIds),
+    [completedIds],
+  );
   const [expandedWeek, setExpandedWeek] = useState(selectedScenario.week);
   const weeks = useMemo(
     () => Array.from({ length: TOTAL_WEEKS }, (_, index) => index + 1),
@@ -112,6 +118,7 @@ export function ScenarioMap({
                 <div className="space-y-1 px-2 pb-2">
                   {scenarios.map((scenario, index) => {
                     const selected = scenario.id === selectedId;
+                    const completed = completedSet.has(scenario.id);
                     return (
                       <button
                         key={scenario.id}
@@ -148,6 +155,15 @@ export function ScenarioMap({
                             {scenario.goal}
                           </span>
                         </span>
+                        {completed && (
+                          <span
+                            className="scenario-complete-badge mt-0.5"
+                            aria-label="已通关"
+                            title="已通关"
+                          >
+                            <Check size={10} strokeWidth={3} />
+                          </span>
+                        )}
                       </button>
                     );
                   })}

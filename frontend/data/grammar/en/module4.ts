@@ -1,0 +1,390 @@
+import { ex, m, q } from "../helpers";
+import type { GrammarChapter } from "../types";
+
+export const enModule4: GrammarChapter = {
+  id: "en-4",
+  native: "Modal Verbs",
+  title: "第 4 模块 · 情态动词与语气礼貌度",
+  summary:
+    "can / must / should 负责态度，could / would like 负责礼貌，might / must be 负责推测，should have done 表达遗憾。",
+  points: [
+    {
+      id: "en-4-1",
+      title: "can 与 could：能力、许可与礼貌请求",
+      explanation:
+        "can 表示能力或较直接的请求、许可；could 是 can 的过去式，但在请求里更常用来降低压迫感，显得更客气。情态动词后面永远接动词原形，不加 to，也不加 -ing。问陌生人、店员或上级时，Could you...? 是安全选择。",
+      formula: "can/could + 动词原形｜Can/Could I ...?｜Can/Could you ...?",
+      speakingTip:
+        "在店里或办公室，把 Can you 换成 Could you，只多一个字母，语气会柔很多。",
+      mistakes: [
+        m("Can you to help me?", "Could you help me?", "情态动词后直接接动词原形，不加 to。" ),
+        m("I can playing the piano.", "I can play the piano.", "can 后接动词原形，不能接 -ing。" ),
+      ],
+      examples: [
+        ex("I can swim.", "我会游泳。", "能力。"),
+        ex("Can I sit here?", "我可以坐这里吗？", "许可。"),
+        ex("Could you say that again?", "你能再说一遍吗？", "更礼貌的请求。"),
+      ],
+      exercises: [
+        q(
+          "en-4-1-q1",
+          "在咖啡店想请店员帮忙，选择最礼貌自然的说法。",
+          "___ you help me?",
+          ["Could", "Can you to", "Could you to"],
+          0,
+          "Could you + 动词原形是最自然的礼貌请求：Could you help me? Can 也可以，但语气更直接；Can you to / Could you to 都多加了 to，结构错误。",
+          "Could you help me?",
+          "你能帮我一下吗？",
+        ),
+        q(
+          "en-4-1-q2",
+          "选择正确说法：我会游泳。",
+          "I ___ swim.",
+          ["can", "can to", "can swimming"],
+          0,
+          "can 表示能力，后面直接接动词原形 swim。can to 多加了 to；can swimming 多加了 -ing。口语里也可以说 I can't swim 表示不会。",
+          "I can swim.",
+          "我会游泳。",
+        ),
+        q(
+          "en-4-1-q3",
+          "选择正确说法：我可以坐这里吗？",
+          "___ I sit here?",
+          ["Can", "Do", "Am"],
+          0,
+          "请求许可用 Can I + 动词原形：Can I sit here? Do I 需要实义动词，Am I 后面不能直接接 sit。更客气可以说 Could I sit here?",
+          "Can I sit here?",
+          "我可以坐这里吗？",
+        ),
+      ],
+    },
+    {
+      id: "en-4-2",
+      title: "must / have to / mustn't / don't have to",
+      explanation:
+        "must 和 have to 都表示“必须”，但 must 更偏说话人的主观要求，have to 更偏外部规定；mustn't 表示“禁止”，don't have to 表示“没必要”，两者意思完全不同。回答 Must I...? 时，否定通常用 don't have to，而不是 mustn't。",
+      formula: "must + 动词原形｜have to + 动词原形｜mustn't = 禁止｜don't have to = 不必",
+      speakingTip:
+        "看到 mustn't 先想“绝对不行”，看到 don't have to 先想“可以不做”，别把两者当成同一个否定。",
+      mistakes: [
+        m("You mustn't to smoke here.", "You mustn't smoke here.", "mustn't 后直接接动词原形。" ),
+        m("You don't must come.", "You don't have to come.", "have to 的否定是 don't have to。" ),
+      ],
+      examples: [
+        ex("I must finish this today.", "我今天必须完成这个。", "主观觉得必须。"),
+        ex("You have to wear a seatbelt.", "你必须系安全带。", "外部规定。"),
+        ex("You mustn't smoke here.", "这里禁止吸烟。"),
+        ex("You don't have to come if you're busy.", "你忙的话不必来。"),
+      ],
+      exercises: [
+        q(
+          "en-4-2-q1",
+          "这是法律规定，选择最自然的一句：你必须系安全带。",
+          "You ___ wear a seatbelt.",
+          ["have to", "don't have to", "mustn't"],
+          0,
+          "法律规定属于外部义务，用 have to 最自然。don't have to 是“不必”，意思相反；mustn't 是“禁止”，不是“必须”。must 也能表示必须，但更偏说话人的强调。",
+          "You have to wear a seatbelt.",
+          "你必须系安全带。",
+        ),
+        q(
+          "en-4-2-q2",
+          "选择正确说法：你忙的话不必来。",
+          "You ___ come if you're busy.",
+          ["don't have to", "mustn't", "have to"],
+          0,
+          "“不必”用 don't have to，表示没有义务。mustn't 是“禁止”，语气完全不同；have to 是“必须”。if you're busy 进一步说明这是可选项。",
+          "You don't have to come if you're busy.",
+          "你忙的话不必来。",
+        ),
+        q(
+          "en-4-2-q3",
+          "选择正确说法：这里禁止吸烟。",
+          "You ___ smoke here.",
+          ["mustn't", "don't have to", "shouldn't to"],
+          0,
+          "禁止做某事用 mustn't：You mustn't smoke here。don't have to 只是“不必”，不禁烟；shouldn't to 结构错误，shouldn't 后接动词原形。",
+          "You mustn't smoke here.",
+          "这里禁止吸烟。",
+        ),
+      ],
+    },
+    {
+      id: "en-4-3",
+      title: "should 与礼貌表达：建议、想要、请求",
+      explanation:
+        "should 表示建议或“应该”，后面接动词原形；I'd like 是 I would like 的缩写，表示礼貌的想要；Could you...? 是日常最稳的礼貌请求。点餐、预约、请人重复时，这三组表达比直接命令更得体。",
+      formula: "should + 动词原形｜I'd like + 名词 / to + 动词｜Could you + 动词原形?",
+      speakingTip:
+        "把 I want 换成 I'd like，把 Give me 换成 Could I have...?，礼貌度会立刻提升。",
+      mistakes: [
+        m("You should to rest.", "You should rest.", "should 后直接接动词原形。" ),
+        m("I'd like to an iced coffee.", "I'd like an iced coffee.", "I'd like 后接名词时不需要 to。" ),
+      ],
+      examples: [
+        ex("You should try this.", "你应该试试这个。", "建议。"),
+        ex("I'd like an iced coffee.", "我想要一杯冰咖啡。", "礼貌点单。"),
+        ex("Could you speak a little more slowly?", "你能说慢一点吗？", "礼貌请求。"),
+      ],
+      exercises: [
+        q(
+          "en-4-3-q1",
+          "选择正确说法：你应该休息一下。",
+          "You ___ rest.",
+          ["should", "should to", "should resting"],
+          0,
+          "should 表示建议，后面直接接动词原形 rest。should to 多加了 to；should resting 多加了 -ing。更柔和可以说 Maybe you should rest。",
+          "You should rest.",
+          "你应该休息一下。",
+        ),
+        q(
+          "en-4-3-q2",
+          "在咖啡店点单，选择最自然的一句。",
+          "（比较三个点单说法）",
+          [
+            "I'd like an iced coffee.",
+            "I'd like to an iced coffee.",
+            "I would like iced coffee a.",
+          ],
+          0,
+          "I'd like + 名词是最自然的礼貌点单：I'd like an iced coffee。I'd like to 后面要接动词，不能直接接名词；第三句冠词和语序都错了。",
+          "I'd like an iced coffee.",
+          "我想要一杯冰咖啡。",
+        ),
+        q(
+          "en-4-3-q3",
+          "请对方再说一遍，选择最礼貌自然的一句。",
+          "___ say that again?",
+          ["Could you", "Could you to", "You should"],
+          0,
+          "礼貌请求用 Could you + 动词原形：Could you say that again? Could you to 多加了 to；You should 是建议对方“应该”，不是请求。",
+          "Could you say that again?",
+          "你能再说一遍吗？",
+        ),
+      ],
+    },
+    {
+      id: "en-4-4",
+      title: "条件句：真实、假设与反事实",
+      explanation:
+        "条件句按“离现实多远”分三层：零条件句说普遍真理（if + 现在时，现在时）；第一条件句说真实可能（if + 现在时，will）；第二条件句说与现在相反或不太可能（if + 过去时，would）；第三条件句说与过去相反（if + had done，would have done）。先判断这件事是现实、假设还是反事实，再选结构。",
+      formula: "if + 现在时 → 现在时 / will｜if + 过去时 → would do｜if + had done → would have done",
+      speakingTip:
+        "不要把 will 塞进 if 从句；真实条件用 if it rains，而不是 if it will rain。",
+      mistakes: [
+        m("If I will see him, I'll tell him.", "If I see him, I'll tell him.", "条件从句用现在时表将来。" ),
+        m("If I would have known, I would have told you.", "If I had known, I would have told you.", "第三条件句用 had done，不用 would have done 在 if 从句里。" ),
+      ],
+      examples: [
+        ex("If you heat ice, it melts.", "把冰加热，它就会融化。", "零条件：普遍真理。"),
+        ex("If it rains, I'll stay home.", "如果下雨，我就待在家。", "第一条件：真实可能。"),
+        ex("If I had more time, I would travel.", "如果我有更多时间，我会去旅行。", "第二条件：与现在相反。"),
+        ex("If I had studied, I would have passed.", "如果我当时学了，我就会通过。", "第三条件：与过去相反。"),
+      ],
+      exercises: [
+        q(
+          "en-4-4-q1",
+          "选择正确形式：如果明天下雨，我就待在家。",
+          "If it ___ tomorrow, I'll stay home.",
+          ["rains", "will rain", "rained"],
+          0,
+          "真实可能的将来条件，if 从句用一般现在时 rains。will rain 不能放在条件从句里；rained 会把条件变成假设或过去。",
+          "If it rains tomorrow, I'll stay home.",
+          "如果明天下雨，我就待在家。",
+        ),
+        q(
+          "en-4-4-q2",
+          "选择正确形式：如果我有更多时间，我会去旅行。",
+          "If I ___ more time, I would travel.",
+          ["had", "have", "will have"],
+          0,
+          "与现在事实相反，if 从句用过去时 had，主句用 would travel。have 是真实条件；will have 不能放在 if 从句里。",
+          "If I had more time, I would travel.",
+          "如果我有更多时间，我会去旅行。",
+        ),
+        q(
+          "en-4-4-q3",
+          "选择正确形式：如果我当时知道，我就会告诉你。",
+          "If I ___ known, I would have told you.",
+          ["had", "have", "would have"],
+          0,
+          "与过去事实相反，if 从句用 had known，主句用 would have told。have known 是现在完成；would have known 不能放在 if 从句里。",
+          "If I had known, I would have told you.",
+          "如果我当时知道，我就会告诉你。",
+        ),
+      ],
+    },
+    {
+      id: "en-4-5",
+      title: "wish / if only：表达遗憾与不真实的愿望",
+      explanation:
+        "wish 后面的时态要“往后退一步”：希望现在不同，用过去时；后悔过去发生的事，用 had done；希望将来有人改变，用 would do。if only 语气更强，结构相同。它说的是不真实或不太可能的愿望，不是普通希望。",
+      formula: "wish + 过去时（现在）｜wish + had done（过去）｜wish + would do（将来改变）",
+      speakingTip:
+        "I hope 是真实希望，I wish 多半带着“可惜不是这样”的味道；别把 I hope 和 I wish 混用。",
+      mistakes: [
+        m("I wish I have more time.", "I wish I had more time.", "与现在相反，wish 后用过去时。" ),
+        m("I wish I studied harder yesterday.", "I wish I had studied harder.", "后悔过去，用 had done。" ),
+      ],
+      examples: [
+        ex("I wish I had more time.", "我希望我有更多时间。", "与现在相反。"),
+        ex("She wishes she had studied harder.", "她后悔没更努力学习。", "后悔过去。"),
+        ex("I wish you would stop shouting.", "我希望你别再喊了。", "希望对方改变。"),
+      ],
+      exercises: [
+        q(
+          "en-4-5-q1",
+          "选择正确形式：我希望我有更多时间。",
+          "I wish I ___ more time.",
+          ["had", "have", "will have"],
+          0,
+          "与现在事实相反，wish 后用过去时 had。have 是真实希望；will have 不能表达这种不真实愿望。",
+          "I wish I had more time.",
+          "我希望我有更多时间。",
+        ),
+        q(
+          "en-4-5-q2",
+          "选择正确形式：她后悔没更努力学习。",
+          "She wishes she ___ harder.",
+          ["had studied", "studied", "has studied"],
+          0,
+          "后悔过去没有发生的事，用 had studied。studied 只表示过去，不能表达“要是当时学了就好了”；has studied 连接到现在。",
+          "She wishes she had studied harder.",
+          "她后悔没更努力学习。",
+        ),
+        q(
+          "en-4-5-q3",
+          "选择正确形式：我希望你别再喊了。",
+          "I wish you ___ shouting.",
+          ["would stop", "stop", "stopped"],
+          0,
+          "希望对方将来改变行为，用 would stop。stop 缺少情态结构；stopped 更像与现在事实相反，不是请求对方改变。",
+          "I wish you would stop shouting.",
+          "我希望你别再喊了。",
+        ),
+      ],
+    },
+    {
+      id: "en-4-6",
+      title: "推测可能性：might / may / must be / can't be",
+      explanation:
+        "情态动词还能表达推测和把握度：must be 表示“一定、很可能”（有充分依据的肯定推测）；can't be 表示“不可能”（有依据的否定推测）；might / may 表示“可能、也许”，把握度较低，might 比 may 更不确定；could be 也可以表示可能性。注意 must 作“必须”时表示规则或义务，must be 作推测时是根据线索判断；can 表示能力，can't be 常表示“不可能是”。",
+      formula:
+        "must be + 名词/形容词（肯定推测，把握大）｜can't be + 名词/形容词（否定推测，不可能）｜might / may / could + 动词原形 / be（不确定可能）",
+      speakingTip:
+        "听到门铃、看到灯亮，先判断自己有多确定：把握大用 must be，否定把握大用 can't be，不确定用 might / may；语气比直接说 I think 更有画面。",
+      mistakes: [
+        m(
+          "The light is on. She must at home.",
+          "The light is on. She must be at home.",
+          "must 后接状态时需要 be 动词：must be at home。",
+        ),
+        m(
+          "That can't true.",
+          "That can't be true.",
+          "can't be + 形容词表示“不可能是……”。",
+        ),
+      ],
+      examples: [
+        ex("The light is on. She must be home.", "灯亮着，她一定在家。", "must be：有依据的肯定推测。"),
+        ex("That can't be true.", "那不可能是真的。", "can't be：否定推测。"),
+        ex("He might be late because of the rain.", "他可能因为下雨迟到了。", "might be：不确定的可能。"),
+        ex("It may rain later this afternoon.", "今天下午晚些时候可能会下雨。", "may + 动词原形。"),
+        ex("She must wear a uniform at work.", "她上班必须穿制服。", "must 表规则/义务，不是推测。"),
+      ],
+      exercises: [
+        q(
+          "en-4-6-q1",
+          "选择正确形式：灯亮着，她一定在家。",
+          "The light is on. She ___ home.",
+          ["must be", "must", "must to be"],
+          0,
+          "根据灯亮着推测“一定在家”，must be + 地点 home 构成完整状态；must 单独不能接 home 作谓语；must to be 多加了 to，情态动词后不加 to。",
+          "The light is on. She must be home.",
+          "灯亮着，她一定在家。",
+        ),
+        q(
+          "en-4-6-q2",
+          "选择正确形式：那不可能是真的。",
+          "That ___ true.",
+          ["can't be", "can't", "mustn't be"],
+          0,
+          "表示有依据的否定推测“不可能是真的”用 can't be + 形容词 true；can't 单独缺少 be 动词；mustn't be 表示“禁止/一定不要”，不是推测。",
+          "That can't be true.",
+          "那不可能是真的。",
+        ),
+        q(
+          "en-4-6-q3",
+          "选择正确形式：他可能因为下雨迟到了。",
+          "He ___ late because of the rain.",
+          ["might be", "might", "may is"],
+          0,
+          "might 表示不确定的推测，后面接 be late 构成 might be late；might 单独不能接形容词 late 作谓语；may is 把情态动词和 be 动词叠用，结构错误。",
+          "He might be late because of the rain.",
+          "他可能因为下雨迟到了。",
+        ),
+      ],
+    },
+    {
+      id: "en-4-7",
+      title: "过去遗憾与本可做到：should have done / could have done",
+      explanation:
+        "should have + 过去分词表示“当时应该做却没做”，常带有后悔、责备或建议意味；could have + 过去分词表示“当时本来可以做到/有机会做，但实际没做”；might have + 过去分词表示“当时可能已经……”。否定 shouldn't have done 表示“当时本不该做却做了”。口语里 should have 常弱读成 should've，could have 常读成 could've，听起来像“shoulda / coulda”，听的时候要能辨认。",
+      formula:
+        "should have + 过去分词（该做没做）｜could have + 过去分词（本可以做到）｜shouldn't have + 过去分词（本不该做）｜might have + 过去分词（当时可能已经）",
+      speakingTip:
+        "复盘过去时先问是“后悔没做”“本来能做”还是“本不该做”，再选 should have / could have / shouldn't have；注意后接过去分词，不是动词原形。",
+      mistakes: [
+        m(
+          "I should have study harder.",
+          "I should have studied harder.",
+          "should have 后接过去分词 studied。",
+        ),
+        m(
+          "I could have went earlier.",
+          "I could have gone earlier.",
+          "could have 后接 go 的过去分词 gone。",
+        ),
+      ],
+      examples: [
+        ex("I should have called you earlier.", "我本该早点给你打电话的。", "should have + 过去分词：后悔没做。"),
+        ex("You should have seen the view!", "你真该看看那个景色！", "口语感叹：当时真该体验。"),
+        ex("I could have taken the earlier bus.", "我本来可以坐更早那班公交的。", "could have：本可以做到但没做。"),
+        ex("We could have finished it yesterday.", "我们本来昨天可以完成的。", "could have + 过去分词。"),
+        ex("You shouldn't have bought that expensive bag.", "你本不该买那个贵包的。", "shouldn't have：本不该做却做了。"),
+      ],
+      exercises: [
+        q(
+          "en-4-7-q1",
+          "选择正确形式：我本该早点给你打电话的。",
+          "I ___ you earlier.",
+          ["should have called", "should have call", "should call"],
+          0,
+          "表达“过去本该做却没做”用 should have + 过去分词，call 的过去分词是 called：should have called。should have call 用原形，结构错误；should call 是对现在或将来的建议，不能表达过去遗憾。",
+          "I should have called you earlier.",
+          "我本该早点给你打电话的。",
+        ),
+        q(
+          "en-4-7-q2",
+          "选择正确形式：我本来可以坐更早那班公交的。",
+          "I ___ the earlier bus.",
+          ["could have taken", "could have take", "could take"],
+          0,
+          "表示“当时本来可以做到但没做”用 could have + 过去分词，take 的过去分词是 taken：could have taken。could have take 没有用过去分词；could take 表示现在或一般能力，不是对过去的遗憾。",
+          "I could have taken the earlier bus.",
+          "我本来可以坐更早那班公交的。",
+        ),
+        q(
+          "en-4-7-q3",
+          "选择正确形式：你本不该买那个贵包的。",
+          "You ___ that expensive bag.",
+          ["shouldn't have bought", "shouldn't have buy", "shouldn't buy"],
+          0,
+          "表示“过去本不该做却做了”用 shouldn't have + 过去分词，buy 的过去分词是 bought：shouldn't have bought。shouldn't have buy 用原形，结构错误；shouldn't buy 是对现在/将来的建议，不指过去已经买了。",
+          "You shouldn't have bought that expensive bag.",
+          "你本不该买那个贵包的。",
+        ),
+      ],
+    },
+  ],
+};

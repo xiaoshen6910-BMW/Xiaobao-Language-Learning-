@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "validate:content": "node scripts/validate-content.mjs",
     "sync:scenarios": "node scripts/sync-scenarios.mjs"
   },
   "dependencies": {

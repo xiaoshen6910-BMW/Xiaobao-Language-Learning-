@@ -8,7 +8,14 @@ from fastapi.testclient import TestClient
 
 from backend.config_store import DEFAULT_CONFIG_DIR
 from backend.main import create_app
-from backend.schemas import CoachReply, Correction, NewVocab, ReadingHighlight
+from backend.schemas import (
+    CoachReply,
+    Correction,
+    GeneratedGrammarQuestion,
+    NewVocab,
+    ReadingHighlight,
+    RescueSuggestion,
+)
 from backend.services.speech_service import TranscriptionResult
 from backend.settings import Settings
 
@@ -19,6 +26,8 @@ class FakeCoach:
     def __init__(self) -> None:
         self.calls: list[dict[str, Any]] = []
         self.opening_calls: list[dict[str, Any]] = []
+        self.rescue_calls: list[dict[str, Any]] = []
+        self.practice_calls: list[dict[str, Any]] = []
         self.reply = CoachReply(
             reply_target="네, 안녕하세요! 처음 뵙겠습니다.",
             reply_zh="是的，你好！初次见面。",
@@ -54,6 +63,43 @@ class FakeCoach:
     async def generate_opening(self, **kwargs: Any) -> CoachReply:
         self.opening_calls.append(kwargs)
         return self.reply.model_copy(deep=True)
+
+    async def generate_rescue(
+        self, **kwargs: Any
+    ) -> list[RescueSuggestion]:
+        self.rescue_calls.append(kwargs)
+        return [
+            RescueSuggestion(
+                target="그래요? 더 이야기해 주세요.",
+                meaning_zh="是吗？请再多说一点。",
+                tone="continue",
+            ),
+            RescueSuggestion(
+                target="오늘은 이만 가 볼게요. 안녕히 계세요.",
+                meaning_zh="今天就先走了，再见。",
+                tone="goodbye",
+            ),
+        ]
+
+    async def generate_grammar_practice(self, **kwargs: Any) -> list[GeneratedGrammarQuestion]:
+        self.practice_calls.append(kwargs)
+        count = int(kwargs.get("count", 3))
+        return [
+            GeneratedGrammarQuestion(
+                id=f"gen-{index}",
+                prompt=f"选择正确形式（{index}）",
+                stem=f"She ___ coffee every morning. ({index})",
+                options=["drink", "drinks", "drinking"],
+                answer=1,
+                explanation=(
+                    "主语 She 是第三人称单数，一般现在时用 drinks。"
+                    "drink 是原形，drinking 需要 be 动词；口语里 every morning 是频率标志。"
+                ),
+                review_term="She drinks coffee every morning.",
+                review_meaning_zh="她每天早上喝咖啡。",
+            )
+            for index in range(1, count + 1)
+        ]
 
     async def aclose(self) -> None:
         return None

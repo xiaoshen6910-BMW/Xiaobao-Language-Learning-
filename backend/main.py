@@ -12,9 +12,14 @@ from starlette.datastructures import UploadFile
 
 from .config_store import AppConfig, Scenario, load_app_config
 from .db.database import (
+    add_vocab_item_now,
     get_due_vocab,
     get_progress,
     init_database,
+    list_vocab_statuses,
+    list_vocab_terms,
+    mark_scenario_completed,
+    mark_vocab_item_mastered,
     review_vocab_item,
     save_extracted_vocab,
     save_shadowing_record,
@@ -25,13 +30,24 @@ from .schemas import (
     ChatTurnRequest,
     ChatTurnResponse,
     DueVocabResponse,
+    GrammarPracticeRequest,
+    GrammarPracticeResponse,
     HistoryMessage,
     LangCode,
+    ProgressResponse,
+    RescueRequest,
+    RescueResponse,
     ScenarioCatalogResponse,
+    ScenarioCompleteRequest,
     ScenarioPublic,
     UserText,
+    VocabAddRequest,
+    VocabAddResponse,
+    VocabMasterRequest,
+    VocabMasterResponse,
     VocabReviewRequest,
     VocabReviewResponse,
+    VocabTermsResponse,
 )
 from .services.llm_deepseek import (
     DeepSeekCoach,
@@ -384,6 +400,46 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     @app.get(
+        "/api/progress",
+        response_model=ProgressResponse,
+        tags=["progress"],
+        summary="获取指定语言的场景通关进度",
+    )
+    async def get_language_progress(
+        settings_: Annotated[Settings, Depends(get_settings)],
+        lang: Annotated[LangCode, Query(description="ko 或 en")],
+    ) -> ProgressResponse:
+        progress = await get_progress(settings_.database_path, lang)
+        return ProgressResponse(
+            lang=lang,
+            current_week=int(progress["current_week"]),
+            completed_scenarios=progress["completed_scenarios"],
+            streak_days=int(progress["streak_days"]),
+            updated_at=str(progress.get("updated_at") or ""),
+        )
+
+    @app.post(
+        "/api/progress/complete",
+        response_model=ProgressResponse,
+        tags=["progress"],
+        summary="手动标记场景通关",
+    )
+    async def complete_scenario(
+        payload: ScenarioCompleteRequest,
+        settings_: Annotated[Settings, Depends(get_settings)],
+        app_config_: Annotated[AppConfig, Depends(get_config)],
+    ) -> ProgressResponse:
+        if payload.lang not in app_config_.language_packs:
+            raise _request_error(422, "UNSUPPORTED_LANGUAGE", "暂不支持该语言。")
+        if payload.scenario_id not in app_config_.scenarios_by_id:
+            raise _request_error(404, "SCENARIO_NOT_FOUND", "场景不存在。")
+
+        progress = await mark_scenario_completed(
+            settings_.database_path, payload.lang, payload.scenario_id
+        )
+        return ProgressResponse(**progress)
+
+    @app.get(
         "/api/vocab/due",
         response_model=DueVocabResponse,
         tags=["vocab"],
@@ -403,6 +459,62 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             count=len(items),
             items=items,
         )
+
+    @app.get(
+        "/api/vocab/terms",
+        response_model=VocabTermsResponse,
+        tags=["vocab"],
+        summary="获取指定语言已进入记忆库的全部词条",
+    )
+    async def vocab_terms(
+        settings_: Annotated[Settings, Depends(get_settings)],
+        lang: Annotated[LangCode, Query(description="ko 或 en")],
+    ) -> VocabTermsResponse:
+        terms = await list_vocab_terms(settings_.database_path, lang)
+        items = await list_vocab_statuses(settings_.database_path, lang)
+        return VocabTermsResponse(
+            lang=lang, count=len(terms), terms=terms, items=items
+        )
+
+    @app.post(
+        "/api/vocab/master",
+        response_model=VocabMasterResponse,
+        tags=["vocab"],
+        summary="标记词条已掌握并移出今日复习队列",
+    )
+    async def master_vocab(
+        payload: VocabMasterRequest,
+        settings_: Annotated[Settings, Depends(get_settings)],
+    ) -> VocabMasterResponse:
+        result = await mark_vocab_item_mastered(
+            settings_.database_path,
+            lang=payload.lang,
+            term=payload.term,
+            meaning_zh=payload.meaning_zh,
+            phonetic_hint=payload.phonetic_hint,
+            example_sentence=payload.example_sentence,
+        )
+        return VocabMasterResponse(**result)
+
+    @app.post(
+        "/api/vocab/add",
+        response_model=VocabAddResponse,
+        tags=["vocab"],
+        summary="把词库或语法例句加入今日 FSRS 复习",
+    )
+    async def add_vocab(
+        payload: VocabAddRequest,
+        settings_: Annotated[Settings, Depends(get_settings)],
+    ) -> VocabAddResponse:
+        result = await add_vocab_item_now(
+            settings_.database_path,
+            lang=payload.lang,
+            term=payload.term,
+            meaning_zh=payload.meaning_zh,
+            phonetic_hint=payload.phonetic_hint,
+            example_sentence=payload.example_sentence,
+        )
+        return VocabAddResponse(**result)
 
     @app.post(
         "/api/vocab/review",
@@ -424,6 +536,40 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except LookupError as exc:
             raise _request_error(404, "VOCAB_NOT_FOUND", "词条不存在。") from exc
         return VocabReviewResponse(**result)
+
+    @app.post(
+        "/api/grammar/practice/generate",
+        response_model=GrammarPracticeResponse,
+        tags=["grammar"],
+        summary="按语法点或学习模块生成 3～5 道新的随堂练习题",
+    )
+    async def generate_grammar_practice(
+        payload: GrammarPracticeRequest,
+        llm: Annotated[DeepSeekCoach, Depends(get_llm)],
+    ) -> GrammarPracticeResponse:
+        if not getattr(llm, "configured", True):
+            raise _request_error(
+                503,
+                "LLM_NOT_CONFIGURED",
+                "DEEPSEEK_API_KEY 未配置，无法生成语法练习。",
+            )
+        try:
+            questions = await llm.generate_grammar_practice(
+                lang=payload.lang,
+                module_title=payload.module_title,
+                point_title=payload.point_title,
+                point_formula=payload.point_formula,
+                point_explanation=payload.point_explanation,
+                existing_stems=payload.existing_stems,
+                count=payload.count,
+            )
+        except LLMConfigurationError as exc:
+            raise _request_error(503, "LLM_NOT_CONFIGURED", str(exc)) from exc
+        except LLMUpstreamError as exc:
+            raise _request_error(502, "LLM_UPSTREAM_ERROR", str(exc)) from exc
+        except LLMResponseError as exc:
+            raise _request_error(502, "LLM_INVALID_RESPONSE", str(exc)) from exc
+        return GrammarPracticeResponse(lang=payload.lang, questions=questions)
 
     @app.post(
         "/api/chat/start",
@@ -486,6 +632,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     }
                 ),
                 "new_vocab_extracted": [],
+                "scenario_completed": False,
+                "completion_summary_zh": "",
             }
         )
 
@@ -500,6 +648,57 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             stt_provider=None,
             stt_detected_language=None,
         )
+
+    @app.post(
+        "/api/chat/rescue",
+        response_model=RescueResponse,
+        tags=["chat"],
+        summary="用户卡壳时给出继续聊和礼貌道别两条接话建议",
+    )
+    async def chat_rescue(
+        payload: RescueRequest,
+        settings_: Annotated[Settings, Depends(get_settings)],
+        app_config_: Annotated[AppConfig, Depends(get_config)],
+        llm: Annotated[DeepSeekCoach, Depends(get_llm)],
+    ) -> RescueResponse:
+        if payload.lang not in app_config_.language_packs:
+            raise _request_error(422, "UNSUPPORTED_LANGUAGE", "暂不支持该语言。")
+        if not getattr(llm, "configured", True):
+            raise _request_error(
+                503,
+                "LLM_NOT_CONFIGURED",
+                "DEEPSEEK_API_KEY 未配置，无法生成接话建议。",
+            )
+
+        pack = app_config_.language_packs[payload.lang]
+        progress = await get_progress(settings_.database_path, payload.lang)
+        current_week = min(max(int(progress["current_week"]), 1), 12)
+        scenario = _select_scenario(
+            app_config_,
+            scenario_id=payload.scenario_id,
+            current_week=current_week,
+            completed_ids=set(progress["completed_scenarios"]),
+        )
+        turn_count = max(
+            1,
+            sum(1 for item in payload.history if item.role == "user") + 1,
+        )
+        try:
+            suggestions = await llm.generate_rescue(
+                pack=pack,
+                scenario=scenario,
+                current_week=current_week,
+                history=payload.history,
+                turn_count=turn_count,
+            )
+        except LLMConfigurationError as exc:
+            raise _request_error(503, "LLM_NOT_CONFIGURED", str(exc)) from exc
+        except LLMUpstreamError as exc:
+            raise _request_error(502, "LLM_UPSTREAM_ERROR", str(exc)) from exc
+        except LLMResponseError as exc:
+            raise _request_error(502, "LLM_INVALID_RESPONSE", str(exc)) from exc
+
+        return RescueResponse(suggestions=suggestions)
 
     @app.post(
         "/api/chat/turn",
@@ -634,6 +833,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         due_items = await get_due_vocab(
             settings_.database_path, turn.lang, limit=2
         )
+        turn_count = (
+            sum(1 for item in validated.history if item.role == "user") + 1
+        )
 
         try:
             reply = await llm.generate_turn(
@@ -645,6 +847,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 history=validated.history,
                 user_text=validated.user_text,
                 template=app_config_.prompt_template,
+                turn_count=turn_count,
             )
         except LLMConfigurationError as exc:
             raise _request_error(503, "LLM_NOT_CONFIGURED", str(exc)) from exc
@@ -652,6 +855,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise _request_error(502, "LLM_UPSTREAM_ERROR", str(exc)) from exc
         except LLMResponseError as exc:
             raise _request_error(502, "LLM_INVALID_RESPONSE", str(exc)) from exc
+
+        if reply.scenario_completed:
+            progress = await mark_scenario_completed(
+                settings_.database_path, turn.lang, scenario.id
+            )
+            logger.info(
+                "scenario completed lang=%s scenario=%s total=%s",
+                turn.lang,
+                scenario.id,
+                len(progress["completed_scenarios"]),
+            )
 
         response = ChatTurnResponse(
             **reply.model_dump(),

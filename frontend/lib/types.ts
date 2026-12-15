@@ -50,6 +50,8 @@ export interface ChatTurnResponse {
   next_prompt_hint_zh: string;
   suggested_reply_target: string;
   suggested_reply_zh: string;
+  scenario_completed: boolean;
+  completion_summary_zh: string;
   new_vocab_extracted: NewVocab[];
   lang: Lang;
   scenario_id: string;
@@ -76,6 +78,8 @@ export interface ChatMessage {
   hint?: string;
   suggestedReplyTarget?: string;
   suggestedReplyZh?: string;
+  scenarioCompleted?: boolean;
+  completionSummaryZh?: string;
   newVocab?: NewVocab[];
   inputMode?: "text" | "voice";
   createdAt: number;
@@ -113,6 +117,54 @@ export interface VocabReviewResponse {
   removed_from_due: boolean;
 }
 
+export interface VocabAddResponse {
+  lang: Lang;
+  item_id: number;
+  term: string;
+  added: boolean;
+  already_exists: boolean;
+  next_review_at: string;
+}
+
+export type VocabMasteryStatus = "learning" | "mastered";
+
+export interface VocabMasterResponse {
+  lang: Lang;
+  item_id: number;
+  term: string;
+  mastered: boolean;
+  already_existed: boolean;
+  next_review_at: string;
+}
+
+export interface VocabTermStatus {
+  term: string;
+  status: VocabMasteryStatus;
+}
+
+export interface VocabTermsResponse {
+  lang: Lang;
+  count: number;
+  terms: string[];
+  items: VocabTermStatus[];
+}
+
+export interface GeneratedGrammarQuestion {
+  id: string;
+  prompt: string;
+  stem: string;
+  options: string[];
+  answer: number;
+  explanation: string;
+  review_term: string;
+  review_meaning_zh: string;
+}
+
+export interface GrammarPracticeResponse {
+  lang: Lang;
+  questions: GeneratedGrammarQuestion[];
+}
+
 export interface ScenarioCatalogResponse {
   lang: Lang;
   total_weeks: number;
@@ -121,5 +173,25 @@ export interface ScenarioCatalogResponse {
   scenarios: (Omit<Scenario, "warmup_phrases"> & {
     warmup_phrases: WarmupPhrase[];
   })[];
+}
+
+export interface ProgressResponse {
+  lang: Lang;
+  current_week: number;
+  completed_scenarios: string[];
+  streak_days: number;
+  updated_at?: string | null;
+}
+
+export type RescueTone = "continue" | "goodbye";
+
+export interface RescueSuggestion {
+  target: string;
+  meaning_zh: string;
+  tone: RescueTone;
+}
+
+export interface RescueResponse {
+  suggestions: RescueSuggestion[];
 }
 

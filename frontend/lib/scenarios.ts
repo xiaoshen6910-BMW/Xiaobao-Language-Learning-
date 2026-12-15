@@ -25,3 +25,20 @@ export function getScenario(id: string): Scenario {
 export function weekLabel(week: number): string {
   return `W${String(week).padStart(2, "0")}`;
 }
+
+export function nextUncompletedScenario(
+  currentId: string,
+  completedIds: Iterable<string>,
+): Scenario | null {
+  const completed = new Set(completedIds);
+  const currentIndex = SCENARIOS.findIndex((item) => item.id === currentId);
+  const start = currentIndex >= 0 ? currentIndex + 1 : 0;
+
+  for (let offset = 0; offset < SCENARIOS.length; offset += 1) {
+    const candidate = SCENARIOS[(start + offset) % SCENARIOS.length];
+    if (!completed.has(candidate.id)) {
+      return candidate;
+    }
+  }
+  return null;
+}

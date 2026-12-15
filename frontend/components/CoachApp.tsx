@@ -11,40 +11,63 @@ import {
 import { AlertCircle, X } from "lucide-react";
 
 import { ChatMessage } from "@/components/ChatMessage";
+import { CompletionCard } from "@/components/CompletionCard";
 import { Composer } from "@/components/Composer";
 import { Drawer } from "@/components/Drawer";
 import { FollowAlongCard } from "@/components/FollowAlongCard";
-import { PronunciationModal } from "@/components/PronunciationModal";
+import { GrammarLab } from "@/components/GrammarLab";
+import { ModuleNav, type AppView } from "@/components/ModuleNav";
+import { PartsOfSpeechLab } from "@/components/PartsOfSpeechLab";
+import { PronunciationLab } from "@/components/PronunciationLab";
+import { QuickActions } from "@/components/QuickActions";
+import { RescueModal } from "@/components/RescueModal";
 import { ReviewPanel } from "@/components/ReviewPanel";
 import { ScenarioMap } from "@/components/ScenarioMap";
 import { ScenarioPanel } from "@/components/ScenarioPanel";
 import { Toast } from "@/components/Toast";
 import { TopBar } from "@/components/TopBar";
 import { TypingIndicator } from "@/components/TypingIndicator";
+import { VocabularyLab } from "@/components/VocabularyLab";
 import { WarmupBoard } from "@/components/WarmupBoard";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import {
+  addVocabToReview,
   ApiError,
+  completeScenario,
   fetchDueVocab,
+  fetchProgress,
+  fetchRescueSuggestions,
+  fetchVocabTerms,
+  markVocabMastered,
   reviewVocabItem,
   sendChatTurn,
   startChatScenario,
 } from "@/lib/api";
 import { createId } from "@/lib/id";
 import { LANGUAGE_META } from "@/lib/languages";
-import { DEFAULT_SCENARIO_ID, getScenario } from "@/lib/scenarios";
+import {
+  DEFAULT_SCENARIO_ID,
+  getScenario,
+  nextUncompletedScenario,
+} from "@/lib/scenarios";
 import type {
   ChatHistoryItem,
   ChatMessage as ChatMessageType,
   ChatTurnResponse,
   DueVocabItem,
   Lang,
+  RescueSuggestion,
   ReviewAction,
+  VocabMasteryStatus,
 } from "@/lib/types";
 
 type Conversations = Record<string, ChatMessageType[]>;
 type SelectionByLang = Record<Lang, string>;
 type Theme = "dark" | "light";
+type CompletedByLang = Record<Lang, string[]>;
+type AddedTermsByLang = Record<Lang, string[]>;
+type VocabStatusByLang = Record<Lang, Record<string, VocabMasteryStatus>>;
+type ManualCompletions = Record<string, { summary: string }>;
 
 const EMPTY_MESSAGES: ChatMessageType[] = [];
 
@@ -66,6 +89,8 @@ function assistantMessageFromResponse(
     hint: response.next_prompt_hint_zh,
     suggestedReplyTarget: response.suggested_reply_target,
     suggestedReplyZh: response.suggested_reply_zh,
+    scenarioCompleted: response.scenario_completed,
+    completionSummaryZh: response.completion_summary_zh,
     newVocab: response.new_vocab_extracted,
     createdAt: Date.now(),
   };
@@ -78,23 +103,51 @@ export function CoachApp() {
   const [conversations, setConversations] = useState<Conversations>({});
   const [isSending, setIsSending] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
+  const [isEnding, setIsEnding] = useState(false);
   const [theme, setTheme] = useState<Theme>("light");
   const [themeReady, setThemeReady] = useState(false);
   const [autoRead, setAutoRead] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [view, setView] = useState<AppView>("practice");
   const [scenarioDrawerOpen, setScenarioDrawerOpen] = useState(false);
   const [reviewDrawerOpen, setReviewDrawerOpen] = useState(false);
-  const [pronunciationOpen, setPronunciationOpen] = useState(false);
   const [followOpen, setFollowOpen] = useState(true);
   const [reviewingId, setReviewingId] = useState<number | null>(null);
   const [dueItems, setDueItems] = useState<DueVocabItem[]>([]);
   const [dueLoading, setDueLoading] = useState(true);
   const [dueError, setDueError] = useState<string | null>(null);
+  const [completedByLang, setCompletedByLang] = useState<CompletedByLang>({
+    ko: [],
+    en: [],
+  });
+  const [addedTermsByLang, setAddedTermsByLang] = useState<AddedTermsByLang>({
+    ko: [],
+    en: [],
+  });
+  const [addingTerm, setAddingTerm] = useState<string | null>(null);
+  const [masteringTerm, setMasteringTerm] = useState<string | null>(null);
+  const [vocabStatusByLang, setVocabStatusByLang] =
+    useState<VocabStatusByLang>({
+      ko: {},
+      en: {},
+    });
+  const [manualCompletions, setManualCompletions] =
+    useState<ManualCompletions>({});
+  const [rescueOpen, setRescueOpen] = useState(false);
+  const [rescueLoading, setRescueLoading] = useState(false);
+  const [rescueError, setRescueError] = useState<string | null>(null);
+  const [rescueSuggestions, setRescueSuggestions] = useState<
+    RescueSuggestion[]
+  >([]);
 
   const sendingRef = useRef(false);
   const dueRequestRef = useRef(0);
+  const progressRequestRef = useRef(0);
+  const vocabTermsRequestRef = useRef(0);
+  const rescueRequestRef = useRef(0);
   const toastTimerRef = useRef<number | null>(null);
+  const chatScrollRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const tts = useSpeechSynthesis();
@@ -105,7 +158,7 @@ export function CoachApp() {
   const scenario = useMemo(() => getScenario(selectedId), [selectedId]);
   const conversationKey = `${lang}:${scenario.id}`;
   const messages = conversations[conversationKey] ?? EMPTY_MESSAGES;
-  const busy = isSending || isStarting;
+  const busy = isSending || isStarting || isEnding;
   const followTurn = useMemo(() => {
     for (let index = messages.length - 1; index >= 0; index -= 1) {
       const message = messages[index];
@@ -118,6 +171,66 @@ export function CoachApp() {
     }
     return null;
   }, [messages]);
+
+  const currentCompletion = (() => {
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      const message = messages[index];
+      if (message.role === "assistant" && message.scenarioCompleted) {
+        return {
+          summary:
+            message.completionSummaryZh ||
+            `太棒了！你完成了「${scenario.title}」的实战任务。`,
+        };
+      }
+    }
+    const manual = manualCompletions[conversationKey];
+    if (manual) {
+      return { summary: manual.summary };
+    }
+    return null;
+  })();
+
+  const completionStats = useMemo(() => {
+    const terms = new Set<string>();
+    let corrections = 0;
+    for (const message of messages) {
+      if (message.role === "user" && message.correction?.has_error) {
+        corrections += 1;
+      }
+      if (message.role === "assistant") {
+        for (const vocab of message.newVocab ?? []) {
+          if (vocab.term.trim()) {
+            terms.add(vocab.term.trim().toLocaleLowerCase());
+          }
+        }
+      }
+    }
+    return { vocabCount: terms.size, correctionCount: corrections };
+  }, [messages]);
+
+  const nextScenario = useMemo(
+    () =>
+      currentCompletion
+        ? nextUncompletedScenario(
+            scenario.id,
+            completedByLang[lang] ?? [],
+          )
+        : null,
+    [completedByLang, currentCompletion, lang, scenario.id],
+  );
+
+  const addedTerms = useMemo(
+    () => new Set(addedTermsByLang[lang] ?? []),
+    [addedTermsByLang, lang],
+  );
+  const masteredTerms = useMemo(() => {
+    const statuses = vocabStatusByLang[lang] ?? {};
+    return new Set(
+      Object.entries(statuses)
+        .filter(([, status]) => status === "mastered")
+        .map(([term]) => term),
+    );
+  }, [lang, vocabStatusByLang]);
 
   const themeStyle = {
     "--accent": theme === "light" ? meta.lightAccent : meta.accent,
@@ -208,16 +321,67 @@ export function CoachApp() {
     [],
   );
 
+  const loadProgress = useCallback(async (targetLang: Lang) => {
+    const requestId = progressRequestRef.current + 1;
+    progressRequestRef.current = requestId;
+    try {
+      const response = await fetchProgress(targetLang);
+      if (progressRequestRef.current !== requestId) {
+        return;
+      }
+      setCompletedByLang((current) => ({
+        ...current,
+        [targetLang]: response.completed_scenarios,
+      }));
+    } catch {
+      // Progress is also updated optimistically after a completed turn.
+    }
+  }, []);
+
+  const loadVocabTerms = useCallback(async (targetLang: Lang) => {
+    const requestId = vocabTermsRequestRef.current + 1;
+    vocabTermsRequestRef.current = requestId;
+    try {
+      const response = await fetchVocabTerms(targetLang);
+      if (vocabTermsRequestRef.current !== requestId) {
+        return;
+      }
+      const terms = response.terms ?? [];
+      const items = response.items ?? [];
+      setAddedTermsByLang((current) => ({
+        ...current,
+        [targetLang]: terms.map((term) => term.toLocaleLowerCase()),
+      }));
+      setVocabStatusByLang((current) => ({
+        ...current,
+        [targetLang]: Object.fromEntries(
+          items.map((item) => [
+            item.term.toLocaleLowerCase(),
+            item.status,
+          ]),
+        ),
+      }));
+    } catch {
+      // The library remains usable; add actions update the local set.
+    }
+  }, []);
+
   useEffect(() => {
     void loadDue(lang);
+    void loadProgress(lang);
+    void loadVocabTerms(lang);
     return () => {
       dueRequestRef.current += 1;
+      progressRequestRef.current += 1;
+      vocabTermsRequestRef.current += 1;
     };
-  }, [lang, loadDue]);
+  }, [lang, loadDue, loadProgress, loadVocabTerms]);
 
   useEffect(() => {
     cancelSpeech();
     setFollowOpen(true);
+    setRescueOpen(false);
+    rescueRequestRef.current += 1;
   }, [conversationKey, cancelSpeech]);
 
   useEffect(() => {
@@ -226,12 +390,23 @@ export function CoachApp() {
     }
     const frame = window.requestAnimationFrame(() => {
       messagesEndRef.current?.scrollIntoView({
-        behavior: messages.length > 2 ? "smooth" : "auto",
+        behavior: "smooth",
         block: "end",
       });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [conversationKey, messages.length, isSending]);
+  }, [
+    conversationKey,
+    messages.length,
+    isSending,
+    currentCompletion?.summary,
+  ]);
+
+  useEffect(() => {
+    if (messages.length === 0) {
+      chatScrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }, [conversationKey, messages.length]);
 
   const speakText = useCallback(
     (text: string, rate: number, key: string, targetLang: Lang) => {
@@ -258,8 +433,11 @@ export function CoachApp() {
       }
       setError(null);
       setLang(nextLang);
+      if (nextLang !== "en" && view === "pos-guide") {
+        setView("grammar");
+      }
     },
-    [lang],
+    [lang, view],
   );
 
   const handleScenarioSelect = useCallback(
@@ -271,8 +449,25 @@ export function CoachApp() {
       setScenarioDrawerOpen(false);
       setError(null);
       cancelSpeech();
+      setView("practice");
     },
     [cancelSpeech, lang],
+  );
+
+  const handleViewChange = useCallback(
+    (nextView: AppView) => {
+      if (nextView === view || busy) {
+        return;
+      }
+      cancelSpeech();
+      setRescueOpen(false);
+      setRescueSuggestions([]);
+      rescueRequestRef.current += 1;
+      setScenarioDrawerOpen(false);
+      setReviewDrawerOpen(false);
+      setView(nextView);
+    },
+    [busy, cancelSpeech, view],
   );
 
   const sendMessage = useCallback(
@@ -342,6 +537,21 @@ export function CoachApp() {
           };
         });
 
+        if (response.scenario_completed) {
+          setCompletedByLang((current) => {
+            const existing = current[requestLang] ?? [];
+            return {
+              ...current,
+              [requestLang]: existing.includes(requestScenario.id)
+                ? existing
+                : [...existing, requestScenario.id],
+            };
+          });
+          setRescueOpen(false);
+          rescueRequestRef.current += 1;
+          void loadProgress(requestLang);
+        }
+
         if (autoRead && ttsSupported) {
           speak(response.reply_target, {
             lang: LANGUAGE_META[requestLang].speechLocale,
@@ -369,6 +579,7 @@ export function CoachApp() {
       conversations,
       lang,
       loadDue,
+      loadProgress,
       scenario,
       speak,
       ttsSupported,
@@ -466,6 +677,251 @@ export function CoachApp() {
     [lang, loadDue, reviewingId, showToast],
   );
 
+  const handleAddToReview = useCallback(
+    async (input: {
+      term: string;
+      meaningZh: string;
+      phoneticHint?: string;
+      exampleSentence: string;
+    }) => {
+      const normalized = input.term.trim().toLocaleLowerCase();
+      if (!normalized || addingTerm === normalized) {
+        return;
+      }
+      setAddingTerm(normalized);
+      try {
+        const response = await addVocabToReview({
+          lang,
+          term: input.term,
+          meaningZh: input.meaningZh,
+          phoneticHint: input.phoneticHint,
+          exampleSentence: input.exampleSentence,
+        });
+        setAddedTermsByLang((current) => {
+          const existing = current[lang] ?? [];
+          return {
+            ...current,
+            [lang]: existing.includes(normalized)
+              ? existing
+              : [...existing, normalized],
+          };
+        });
+        setVocabStatusByLang((current) => {
+          const existing = current[lang]?.[normalized];
+          if (existing === "mastered") {
+            return current;
+          }
+          return {
+            ...current,
+            [lang]: { ...(current[lang] ?? {}), [normalized]: "learning" },
+          };
+        });
+        showToast(
+          response.added
+            ? "已加入今日复习，右侧队列会立即出现。"
+            : "这个词已经在记忆库里了。",
+        );
+        if (response.added) {
+          void loadDue(lang, false);
+        }
+      } catch (addError) {
+        showToast(
+          addError instanceof ApiError
+            ? addError.message
+            : "加入复习失败，请稍后重试。",
+        );
+      } finally {
+        setAddingTerm(null);
+      }
+    },
+    [addingTerm, lang, loadDue, showToast],
+  );
+
+  const handleMarkMastered = useCallback(
+    async (input: {
+      term: string;
+      meaningZh: string;
+      phoneticHint?: string;
+      exampleSentence: string;
+    }) => {
+      const normalized = input.term.trim().toLocaleLowerCase();
+      if (!normalized || masteringTerm !== null) {
+        return;
+      }
+      setMasteringTerm(normalized);
+      try {
+        await markVocabMastered({
+          lang,
+          term: input.term,
+          meaningZh: input.meaningZh,
+          phoneticHint: input.phoneticHint,
+          exampleSentence: input.exampleSentence,
+        });
+        setAddedTermsByLang((current) => {
+          const existing = current[lang] ?? [];
+          return {
+            ...current,
+            [lang]: existing.includes(normalized)
+              ? existing
+              : [...existing, normalized],
+          };
+        });
+        setVocabStatusByLang((current) => ({
+          ...current,
+          [lang]: { ...(current[lang] ?? {}), [normalized]: "mastered" },
+        }));
+        setDueItems((current) =>
+          current.filter(
+            (item) => item.term.trim().toLocaleLowerCase() !== normalized,
+          ),
+        );
+        showToast(`已标记「${input.term}」为掌握，后面的复习会跳过它。`);
+      } catch (masterError) {
+        showToast(
+          masterError instanceof ApiError
+            ? masterError.message
+            : "标记掌握失败，请稍后重试。",
+        );
+      } finally {
+        setMasteringTerm(null);
+      }
+    },
+    [lang, masteringTerm, showToast],
+  );
+
+  const closeRescue = useCallback(() => {
+    rescueRequestRef.current += 1;
+    setRescueOpen(false);
+    setRescueLoading(false);
+    setRescueError(null);
+    cancelSpeech();
+  }, [cancelSpeech]);
+
+  const requestRescue = useCallback(async () => {
+    if (
+      sendingRef.current ||
+      busy ||
+      currentCompletion ||
+      messages.length === 0
+    ) {
+      return;
+    }
+
+    const requestId = rescueRequestRef.current + 1;
+    rescueRequestRef.current = requestId;
+    setRescueOpen(true);
+    setRescueLoading(true);
+    setRescueError(null);
+    setRescueSuggestions([]);
+    cancelSpeech();
+
+    const history: ChatHistoryItem[] = messages
+      .filter((message) => message.role === "user" || message.role === "assistant")
+      .slice(-12)
+      .map((message) => ({
+        role: message.role,
+        content: message.content,
+      }));
+
+    try {
+      const response = await fetchRescueSuggestions(
+        lang,
+        scenario.id,
+        history,
+      );
+      if (rescueRequestRef.current !== requestId) {
+        return;
+      }
+      setRescueSuggestions(response.suggestions);
+    } catch (rescueFailure) {
+      if (rescueRequestRef.current !== requestId) {
+        return;
+      }
+      setRescueError(
+        rescueFailure instanceof ApiError
+          ? rescueFailure.message
+          : "接话建议生成失败，请稍后重试。",
+      );
+    } finally {
+      if (rescueRequestRef.current === requestId) {
+        setRescueLoading(false);
+      }
+    }
+  }, [busy, cancelSpeech, currentCompletion, lang, messages, scenario.id]);
+
+  const handleEndScenario = useCallback(async () => {
+    if (sendingRef.current || busy || currentCompletion) {
+      return;
+    }
+
+    setIsEnding(true);
+    setError(null);
+    cancelSpeech();
+    try {
+      const progress = await completeScenario(lang, scenario.id);
+      setCompletedByLang((current) => ({
+        ...current,
+        [lang]: progress.completed_scenarios,
+      }));
+      setManualCompletions((current) => ({
+        ...current,
+        [conversationKey]: {
+          summary: `本轮实战先练到这里。你已经勇敢开口完成了「${scenario.title}」，下一关继续把这条表达用熟。`,
+        },
+      }));
+      setRescueOpen(false);
+      setFollowOpen(false);
+      rescueRequestRef.current += 1;
+    } catch (completionError) {
+      showToast(
+        completionError instanceof ApiError
+          ? completionError.message
+          : "结束场景失败，请稍后重试。",
+      );
+    } finally {
+      setIsEnding(false);
+    }
+  }, [
+    busy,
+    cancelSpeech,
+    conversationKey,
+    currentCompletion,
+    lang,
+    scenario.id,
+    scenario.title,
+    showToast,
+  ]);
+
+  const handleNextScenario = useCallback(() => {
+    if (!nextScenario) {
+      showToast("全部场景已经通关，可以重新练习喜欢的场景。");
+      return;
+    }
+    cancelSpeech();
+    setRescueOpen(false);
+    setScenarioDrawerOpen(false);
+    setSelectedByLang((current) => ({
+      ...current,
+      [lang]: nextScenario.id,
+    }));
+  }, [cancelSpeech, lang, nextScenario, showToast]);
+
+  const handleReplayScenario = useCallback(() => {
+    cancelSpeech();
+    setRescueOpen(false);
+    setManualCompletions((current) => {
+      const next = { ...current };
+      delete next[conversationKey];
+      return next;
+    });
+    setConversations((current) => ({
+      ...current,
+      [conversationKey]: [],
+    }));
+    setFollowOpen(true);
+    setError(null);
+  }, [cancelSpeech, conversationKey]);
+
   const toggleAutoRead = useCallback(() => {
     const next = !autoRead;
     setAutoRead(next);
@@ -483,10 +939,6 @@ export function CoachApp() {
 
   const closeScenarioDrawer = useCallback(() => setScenarioDrawerOpen(false), []);
   const closeReviewDrawer = useCallback(() => setReviewDrawerOpen(false), []);
-  const closePronunciation = useCallback(
-    () => setPronunciationOpen(false),
-    [],
-  );
 
   return (
     <div
@@ -503,24 +955,38 @@ export function CoachApp() {
         dueCount={dueItems.length}
         onOpenScenarios={() => setScenarioDrawerOpen(true)}
         onOpenReview={() => setReviewDrawerOpen(true)}
-        onOpenPronunciation={() => setPronunciationOpen(true)}
         theme={theme}
         onToggleTheme={toggleTheme}
         disabled={busy}
       />
 
+      <ModuleNav
+        view={view}
+        lang={lang}
+        onChange={handleViewChange}
+        disabled={busy}
+      />
+
       <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-[292px] shrink-0 border-r border-[rgba(var(--fg-rgb),0.055)] bg-[rgba(var(--fg-rgb),0.012)] lg:block xl:w-[310px]">
-          <ScenarioMap
-            lang={lang}
-            selectedId={selectedId}
-            onSelect={handleScenarioSelect}
-            disabled={busy}
-          />
-        </aside>
+        {view === "practice" && (
+          <aside className="hidden w-[292px] shrink-0 border-r border-[rgba(var(--fg-rgb),0.055)] bg-[rgba(var(--fg-rgb),0.012)] lg:block xl:w-[310px]">
+            <ScenarioMap
+              lang={lang}
+              selectedId={selectedId}
+              completedIds={completedByLang[lang] ?? []}
+              onSelect={handleScenarioSelect}
+              disabled={busy}
+            />
+          </aside>
+        )}
 
         <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-          <div className="chat-scroll min-h-0 flex-1 overflow-y-auto">
+          {view === "practice" ? (
+            <>
+          <div
+            ref={chatScrollRef}
+            className="chat-scroll min-h-0 flex-1 overflow-y-auto"
+          >
             <div className="mx-auto w-full max-w-3xl px-3 pb-5 pt-3 sm:px-5 sm:pt-4">
               <ScenarioPanel lang={lang} scenario={scenario} />
 
@@ -546,7 +1012,20 @@ export function CoachApp() {
                   ))
                 )}
 
-                {isSending && <TypingIndicator />}
+                {isSending && !currentCompletion && <TypingIndicator />}
+
+                {currentCompletion && (
+                  <CompletionCard
+                    scenarioTitle={scenario.title}
+                    summary={currentCompletion.summary}
+                    vocabCount={completionStats.vocabCount}
+                    correctionCount={completionStats.correctionCount}
+                    hasNext={Boolean(nextScenario)}
+                    onNext={handleNextScenario}
+                    onReplay={handleReplayScenario}
+                  />
+                )}
+
                 <div ref={messagesEndRef} className="h-px w-full" />
               </div>
             </div>
@@ -569,7 +1048,7 @@ export function CoachApp() {
             </div>
           )}
 
-          {followTurn && messages.length > 0 && (
+          {followTurn && messages.length > 0 && !currentCompletion && (
             <FollowAlongCard
               hint={followTurn.hint ?? ""}
               target={followTurn.suggestedReplyTarget ?? ""}
@@ -583,7 +1062,16 @@ export function CoachApp() {
             />
           )}
 
-          {messages.length > 0 && (
+          {messages.length > 0 && !currentCompletion && (
+            <QuickActions
+              disabled={busy}
+              ending={isEnding}
+              onRescue={requestRescue}
+              onEnd={handleEndScenario}
+            />
+          )}
+
+          {messages.length > 0 && !currentCompletion && (
             <Composer
               lang={lang}
               meta={meta}
@@ -592,6 +1080,55 @@ export function CoachApp() {
               onBeforeRecord={cancelSpeech}
               onToast={showToast}
             />
+          )}
+            </>
+          ) : (
+            <div className="chat-scroll min-h-0 flex-1 overflow-y-auto">
+              {view === "pronunciation" && (
+                <PronunciationLab
+                  key={`pronunciation-${lang}`}
+                  lang={lang}
+                  speakingKey={speakingKey}
+                  onSpeak={speakText}
+                />
+              )}
+              {view === "grammar" && (
+                <GrammarLab
+                  key={`grammar-${lang}`}
+                  lang={lang}
+                  speakingKey={speakingKey}
+                  addedTerms={addedTerms}
+                  addingTerm={addingTerm}
+                  onSpeak={speakText}
+                  onAddToReview={handleAddToReview}
+                />
+              )}
+              {view === "pos-guide" && (
+                <PartsOfSpeechLab
+                  key="pos-guide-en"
+                  lang="en"
+                  speakingKey={speakingKey}
+                  addedTerms={addedTerms}
+                  addingTerm={addingTerm}
+                  onSpeak={speakText}
+                  onAddToReview={handleAddToReview}
+                />
+              )}
+              {view === "vocabulary" && (
+                <VocabularyLab
+                  key={`vocabulary-${lang}`}
+                  lang={lang}
+                  speakingKey={speakingKey}
+                  addedTerms={addedTerms}
+                  masteredTerms={masteredTerms}
+                  addingTerm={addingTerm}
+                  masteringTerm={masteringTerm}
+                  onSpeak={speakText}
+                  onAddToReview={handleAddToReview}
+                  onMarkMastered={handleMarkMastered}
+                />
+              )}
+            </div>
           )}
         </main>
 
@@ -619,6 +1156,7 @@ export function CoachApp() {
         <ScenarioMap
           lang={lang}
           selectedId={selectedId}
+          completedIds={completedByLang[lang] ?? []}
           onSelect={handleScenarioSelect}
           disabled={busy}
         />
@@ -643,12 +1181,17 @@ export function CoachApp() {
         />
       </Drawer>
 
-      {pronunciationOpen && (
-        <PronunciationModal
-          initialLang={lang}
+      {rescueOpen && (
+        <RescueModal
+          scenarioTitle={scenario.title}
+          lang={lang}
           theme={theme}
+          loading={rescueLoading}
+          error={rescueError}
+          suggestions={rescueSuggestions}
           speakingKey={speakingKey}
-          onClose={closePronunciation}
+          onClose={closeRescue}
+          onRetry={requestRescue}
           onCancelSpeech={cancelSpeech}
           onSpeak={speakText}
         />

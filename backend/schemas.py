@@ -9,6 +9,7 @@ from .config_store import WarmupPhrase
 LangCode = Literal["ko", "en"]
 InputMode = Literal["text", "voice", "opening"]
 ReviewAction = Literal["again", "remember"]
+RescueTone = Literal["continue", "goodbye"]
 
 UserText = Annotated[
     str,
@@ -83,6 +84,8 @@ class CoachReply(BaseModel):
     next_prompt_hint_zh: str = ""
     suggested_reply_target: str = ""
     suggested_reply_zh: str = ""
+    scenario_completed: bool = False
+    completion_summary_zh: str = ""
     new_vocab_extracted: list[NewVocab] = Field(default_factory=list)
 
 
@@ -135,6 +138,58 @@ class DueVocabResponse(BaseModel):
     items: list[DueVocabItem]
 
 
+class VocabAddRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    lang: LangCode
+    term: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)
+    ]
+    meaning_zh: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)
+    ]
+    phonetic_hint: Annotated[
+        str, StringConstraints(strip_whitespace=True, max_length=255)
+    ] = ""
+    example_sentence: Annotated[
+        str, StringConstraints(strip_whitespace=True, max_length=1000)
+    ] = ""
+
+
+class VocabAddResponse(BaseModel):
+    lang: LangCode
+    item_id: int
+    term: str
+    added: bool
+    already_exists: bool
+    next_review_at: str
+
+
+class VocabMasterRequest(VocabAddRequest):
+    pass
+
+
+class VocabMasterResponse(BaseModel):
+    lang: LangCode
+    item_id: int
+    term: str
+    mastered: bool
+    already_existed: bool
+    next_review_at: str
+
+
+class VocabTermStatus(BaseModel):
+    term: str
+    status: Literal["learning", "mastered"]
+
+
+class VocabTermsResponse(BaseModel):
+    lang: LangCode
+    count: int
+    terms: list[str]
+    items: list[VocabTermStatus] = Field(default_factory=list)
+
+
 class VocabReviewRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -151,3 +206,86 @@ class VocabReviewResponse(BaseModel):
     difficulty: float
     next_review_at: str
     removed_from_due: bool
+
+
+class RescueSuggestion(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    target: str = ""
+    meaning_zh: str = ""
+    tone: RescueTone
+
+
+class RescueRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    lang: LangCode
+    scenario_id: (
+        Annotated[str, StringConstraints(strip_whitespace=True, max_length=64)] | None
+    ) = None
+    history: list[HistoryMessage] = Field(default_factory=list, max_length=30)
+
+
+class RescueResponse(BaseModel):
+    suggestions: list[RescueSuggestion]
+
+
+class ProgressResponse(BaseModel):
+    lang: LangCode
+    current_week: int
+    completed_scenarios: list[str]
+    streak_days: int
+    updated_at: str | None = None
+
+
+class ScenarioCompleteRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    lang: LangCode
+    scenario_id: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)
+    ]
+
+
+class GrammarPracticeRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    lang: LangCode
+    module_title: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+    ]
+    point_title: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+    ]
+    point_formula: Annotated[
+        str, StringConstraints(strip_whitespace=True, max_length=500)
+    ] = ""
+    point_explanation: Annotated[
+        str, StringConstraints(strip_whitespace=True, max_length=1200)
+    ] = ""
+    existing_stems: list[
+        Annotated[
+            str, StringConstraints(strip_whitespace=True, max_length=500)
+        ]
+    ] = Field(default_factory=list, max_length=40)
+    count: int = Field(default=3, ge=3, le=5)
+
+
+class GeneratedGrammarQuestion(BaseModel):
+    id: str
+    prompt: str
+    stem: str
+    options: list[str] = Field(min_length=3, max_length=4)
+    answer: int = Field(ge=0)
+    explanation: str
+    review_term: str
+    review_meaning_zh: str
+
+
+class GrammarPracticePayload(BaseModel):
+    questions: list[GeneratedGrammarQuestion]
+
+
+class GrammarPracticeResponse(BaseModel):
+    lang: LangCode
+    questions: list[GeneratedGrammarQuestion] = Field(min_length=3, max_length=5)

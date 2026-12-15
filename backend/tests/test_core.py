@@ -63,11 +63,14 @@ def test_prompt_renders_all_runtime_fields() -> None:
                 "example_sentence": "아메리카노 한 잔 주세요.",
             }
         ],
+        turn_count=4,
     )
     assert "{target_lang_name}" not in prompt
     assert "{scenario_goal}" not in prompt
+    assert "{turn_count}" not in prompt
     assert "韩语" in prompt
     assert "第 5 周" in prompt
+    assert "第 4 轮" in prompt
     assert "咖啡店点单" in prompt
     assert "아메리카노" in prompt
     assert "해요체" in prompt
@@ -141,6 +144,25 @@ def test_llm_json_extraction_and_week_7_hint_rules() -> None:
     assert fallback.suggested_reply_target == "안녕하세요, 만나서 반갑습니다."
     assert fallback.suggested_reply_zh == "你好，很高兴见到你。"
     assert fallback.next_prompt_hint_zh.startswith("请跟着我说一遍：")
+
+    completed = _normalize_reply(
+        CoachReply(
+            reply_target="안녕히 계세요!",
+            next_prompt_hint_zh="继续问问题",
+            suggested_reply_target="또 만나요.",
+            suggested_reply_zh="再见。",
+            scenario_completed=True,
+            completion_summary_zh="",
+        ),
+        current_week=1,
+        scenario=config.scenarios_by_id["w01_s01"],
+        lang="ko",
+    )
+    assert completed.scenario_completed is True
+    assert completed.next_prompt_hint_zh == ""
+    assert completed.suggested_reply_target == ""
+    assert completed.suggested_reply_zh == ""
+    assert completed.completion_summary_zh
 
 
 def test_fsrs_initial_and_review_scheduling() -> None:
@@ -289,3 +311,106 @@ def test_vocab_phonetic_hint_backfills_without_resetting_schedule(
             "SELECT term, phonetic_hint FROM vocab_memory_bank WHERE lang = 'ko'"
         ).fetchone()
     assert row == ("안녕하세요", "안녕하세요（连音）")
+
+
+class _SequenceCompletions:
+    def __init__(self, responses: list[str]) -> None:
+        self.responses = responses
+        self.calls: list[dict[str, Any]] = []
+
+    async def create(self, **kwargs: Any) -> Any:
+        self.calls.append(kwargs)
+        content = self.responses[min(len(self.calls) - 1, len(self.responses) - 1)]
+        return SimpleNamespace(
+            choices=[
+                SimpleNamespace(message=SimpleNamespace(content=content))
+            ],
+            usage=SimpleNamespace(prompt_tokens=100, completion_tokens=50),
+        )
+
+
+def _practice_question(index: int, *, explanation: str = "完整解析") -> dict[str, Any]:
+    return {
+        "id": f"q{index}",
+        "prompt": f"选择正确形式 {index}",
+        "stem": f"She ___ coffee every morning. ({index})",
+        "options": ["drink", "drinks", "drinking"],
+        "answer": 1,
+        "explanation": explanation,
+        "review_term": f"She drinks coffee every morning. ({index})",
+        "review_meaning_zh": "她每天早上喝咖啡。",
+    }
+
+
+def test_grammar_practice_skips_invalid_item_and_repairs_missing_questions() -> None:
+    first = {
+        "questions": [
+            _practice_question(1, explanation="主语 She 是第三人称单数，所以选 drinks，口语注意 -s。"),
+            _practice_question(2, explanation=""),
+            _practice_question(3, explanation="主语 She 是第三人称单数，所以选 drinks，口语注意 -s。"),
+        ]
+    }
+    repair = {"questions": [_practice_question(4, explanation="主语 She 是第三人称单数，所以选 drinks，口语注意 -s。")]}
+    completions = _SequenceCompletions([json.dumps(first), json.dumps(repair)])
+    coach = DeepSeekCoach(
+        Settings(_env_file=None, deepseek_api_key="", deepseek_model="deepseek-chat")
+    )
+    coach._client = SimpleNamespace(  # type: ignore[assignment]
+        chat=SimpleNamespace(completions=completions),
+        close=None,
+    )
+
+    questions = asyncio.run(
+        coach.generate_grammar_practice(
+            lang="en",
+            module_title="be 动词与一般现在时",
+            point_title="第三人称单数 -s",
+            point_formula="he/she/it + 动词-s",
+            existing_stems=["She ___ coffee every morning."],
+        )
+    )
+
+    assert len(questions) == 3
+    assert [question.id for question in questions] == ["gen-1", "gen-2", "gen-3"]
+    assert len(completions.calls) == 2
+    assert questions[-1].stem == "She ___ coffee every morning. (4)"
+
+
+def test_grammar_practice_generates_five_questions_when_count_is_five() -> None:
+    payload = {
+        "questions": [
+            _practice_question(
+                index,
+                explanation="主语 She 是第三人称单数，所以选 drinks；口语里注意听 -s 尾音。",
+            )
+            for index in range(1, 6)
+        ]
+    }
+    completions = _SequenceCompletions([json.dumps(payload)])
+    coach = DeepSeekCoach(
+        Settings(_env_file=None, deepseek_api_key="", deepseek_model="deepseek-chat")
+    )
+    coach._client = SimpleNamespace(  # type: ignore[assignment]
+        chat=SimpleNamespace(completions=completions),
+        close=None,
+    )
+
+    questions = asyncio.run(
+        coach.generate_grammar_practice(
+            lang="en",
+            module_title="英语词性判断指南",
+            point_title="综合词性判断练习",
+            existing_stems=["The final ___ was difficult to make."],
+            count=5,
+        )
+    )
+
+    assert len(questions) == 5
+    assert [question.id for question in questions] == [
+        "gen-1",
+        "gen-2",
+        "gen-3",
+        "gen-4",
+        "gen-5",
+    ]
+    assert len(completions.calls) == 1

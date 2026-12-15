@@ -3,7 +3,6 @@
 import {
   AudioLines,
   BookOpenCheck,
-  Languages,
   Map,
   Moon,
   Sun,
@@ -23,7 +22,6 @@ interface TopBarProps {
   dueCount: number;
   onOpenScenarios: () => void;
   onOpenReview: () => void;
-  onOpenPronunciation: () => void;
   theme: "dark" | "light";
   onToggleTheme: () => void;
   disabled?: boolean;
@@ -38,7 +36,6 @@ export function TopBar({
   dueCount,
   onOpenScenarios,
   onOpenReview,
-  onOpenPronunciation,
   theme,
   onToggleTheme,
   disabled,
@@ -76,19 +73,6 @@ export function TopBar({
 
       <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
         <LanguageSwitch lang={lang} onChange={onLangChange} disabled={disabled} />
-
-        <button
-          type="button"
-          onClick={onOpenPronunciation}
-          className="icon-button md:w-auto md:gap-1.5 md:px-3"
-          aria-label="打开发音速查"
-          title="第 0 关 · 发音速查"
-        >
-          <Languages size={16} />
-          <span className="hidden text-[10px] font-semibold md:inline">
-            发音速查
-          </span>
-        </button>
 
         <button
           type="button"
