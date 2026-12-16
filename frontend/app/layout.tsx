@@ -29,9 +29,21 @@ const themeInitScript = `
     var stored = localStorage.getItem("theme");
     document.documentElement.dataset.theme =
       stored === "dark" || stored === "light" ? stored : "light";
-  } catch (_) {
-    document.documentElement.dataset.theme = "light";
-  }
+  } catch (_) {}
+  try {
+    var cap = window.Capacitor;
+    var isNative = false;
+    if (cap) {
+      if (typeof cap.isNativePlatform === "function") {
+        isNative = Boolean(cap.isNativePlatform());
+      } else if (typeof cap.getPlatform === "function") {
+        isNative = cap.getPlatform() !== "web";
+      }
+    }
+    if (isNative) {
+      document.documentElement.classList.add("capacitor-native");
+    }
+  } catch (_) {}
 })();
 `;
 

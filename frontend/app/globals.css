@@ -97,8 +97,19 @@ button {
 
 .topbar {
   background: rgba(var(--surface-deep-rgb), 0.62);
+  padding-top: env(safe-area-inset-top, 0px);
   backdrop-filter: blur(24px) saturate(140%);
   -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+html.capacitor-native .topbar {
+  padding-top: 12px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+}
+
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
 }
 
 .brand-mark {

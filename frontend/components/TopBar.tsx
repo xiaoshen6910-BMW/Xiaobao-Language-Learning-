@@ -41,10 +41,7 @@ export function TopBar({
   disabled,
 }: TopBarProps) {
   return (
-    <header
-      className="topbar relative z-30 flex min-h-16 shrink-0 items-center gap-2 border-b border-[rgba(var(--fg-rgb),0.07)] px-3 sm:px-5 lg:min-h-[72px] lg:px-6"
-      style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
-    >
+    <header className="topbar relative z-30 flex min-h-16 shrink-0 items-center gap-2 border-b border-[rgba(var(--fg-rgb),0.07)] px-3 sm:px-5 lg:min-h-[72px] lg:px-6">
       <button
         type="button"
         onClick={onOpenScenarios}

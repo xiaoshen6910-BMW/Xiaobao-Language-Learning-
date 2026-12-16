@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "validate:content": "node scripts/validate-content.mjs",
     "sync:scenarios": "node scripts/sync-scenarios.mjs",
-    "build:capacitor": "BUILD_TARGET=capacitor next build",
+    "build:capacitor": "BUILD_TARGET=capacitor next build && node scripts/postprocess-capacitor.mjs",
     "cap:sync": "cap sync android",
     "android:apk": "npm run build:capacitor && cap sync android && cd android && ./gradlew assembleDebug"
   },

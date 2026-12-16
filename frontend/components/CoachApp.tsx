@@ -110,6 +110,26 @@ export function CoachApp() {
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [view, setView] = useState<AppView>("practice");
+
+  useEffect(() => {
+    const capacitor = (
+      window as unknown as {
+        Capacitor?: {
+          isNativePlatform?: () => boolean;
+          getPlatform?: () => string;
+        };
+      }
+    ).Capacitor;
+    if (
+      capacitor &&
+      ((typeof capacitor.isNativePlatform === "function" &&
+        capacitor.isNativePlatform()) ||
+        (typeof capacitor.getPlatform === "function" &&
+          capacitor.getPlatform() !== "web"))
+    ) {
+      document.documentElement.classList.add("capacitor-native");
+    }
+  }, []);
   const [scenarioDrawerOpen, setScenarioDrawerOpen] = useState(false);
   const [reviewDrawerOpen, setReviewDrawerOpen] = useState(false);
   const [followOpen, setFollowOpen] = useState(true);
