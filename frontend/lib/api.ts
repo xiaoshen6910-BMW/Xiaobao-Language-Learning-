@@ -59,7 +59,9 @@ async function requestJson<T>(
 ): Promise<T> {
   let response: Response;
   const timeoutController =
-    timeoutMs && timeoutMs > 0 ? new AbortController() : null;
+    timeoutMs && timeoutMs > 0 && typeof AbortController !== "undefined"
+      ? new AbortController()
+      : null;
   const timeoutId = timeoutController
     ? setTimeout(() => timeoutController.abort(), timeoutMs)
     : null;

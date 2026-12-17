@@ -27,6 +27,31 @@ const legacyPolyfillSource = `(function () {
       return i < 0 || i >= this.length ? undefined : this[i];
     };
   }
+  if (!Array.prototype.flat) {
+    Array.prototype.flat = function (depth) {
+      var maxDepth = depth === undefined ? 1 : Number(depth);
+      var result = [];
+      var flatten = function (array, currentDepth) {
+        for (var i = 0; i < array.length; i += 1) {
+          if (i in array) {
+            var item = array[i];
+            if (Array.isArray(item) && currentDepth < maxDepth) {
+              flatten(item, currentDepth + 1);
+            } else {
+              result.push(item);
+            }
+          }
+        }
+      };
+      flatten(this, 0);
+      return result;
+    };
+  }
+  if (!Array.prototype.flatMap) {
+    Array.prototype.flatMap = function (callback, thisArg) {
+      return this.map(callback, thisArg).flat();
+    };
+  }
   if (!Object.hasOwn) {
     Object.hasOwn = function (object, key) {
       if (object == null) throw new TypeError("Cannot convert undefined or null to object");
@@ -60,6 +85,71 @@ const legacyPolyfillSource = `(function () {
         return this.replace(search, replacement);
       }
       return this.split(String(search)).join(String(replacement));
+    };
+  }
+  if (!String.prototype.trimStart) {
+    String.prototype.trimStart = function () {
+      return String(this).replace(/^[\\s\\uFEFF\\xA0]+/, "");
+    };
+  }
+  if (!String.prototype.trimEnd) {
+    String.prototype.trimEnd = function () {
+      return String(this).replace(/[\\s\\uFEFF\\xA0]+$/, "");
+    };
+  }
+  if (!String.prototype.matchAll) {
+    String.prototype.matchAll = function (regexp) {
+      var source = regexp instanceof RegExp ? regexp : new RegExp(String(regexp), "g");
+      if (!source.global) throw new TypeError("matchAll requires a global RegExp");
+      var flags = source.flags;
+      if (flags === undefined) {
+        flags = (source.ignoreCase ? "i" : "") + (source.multiline ? "m" : "") + "g";
+      }
+      var clone = new RegExp(source.source, flags.indexOf("g") === -1 ? flags + "g" : flags);
+      var input = String(this);
+      var results = [];
+      var match;
+      while ((match = clone.exec(input)) !== null) {
+        if (match[0] === "") clone.lastIndex += 1;
+        results.push(match);
+      }
+      return results[Symbol.iterator]();
+    };
+  }
+  if (!Promise.prototype.finally) {
+    Promise.prototype.finally = function (callback) {
+      var Constructor = this.constructor || Promise;
+      return this.then(
+        function (value) {
+          return Constructor.resolve(callback()).then(function () { return value; });
+        },
+        function (reason) {
+          return Constructor.resolve(callback()).then(function () { throw reason; });
+        }
+      );
+    };
+  }
+  if (typeof Symbol !== "undefined" && !Symbol.asyncIterator) {
+    Symbol.asyncIterator = Symbol("Symbol.asyncIterator");
+  }
+  if (typeof Symbol !== "undefined" && !("description" in Symbol.prototype)) {
+    Object.defineProperty(Symbol.prototype, "description", {
+      configurable: true,
+      get: function () {
+        var match = /\\(([^)]*)\\)/.exec(this.toString());
+        return match ? match[1] : undefined;
+      },
+    });
+  }
+  if (typeof Element !== "undefined" && !Element.prototype.scrollTo) {
+    Element.prototype.scrollTo = function (x, y) {
+      if (x && typeof x === "object") {
+        if (typeof x.left === "number") this.scrollLeft = x.left;
+        if (typeof x.top === "number") this.scrollTop = x.top;
+      } else {
+        if (typeof x === "number") this.scrollLeft = x;
+        if (typeof y === "number") this.scrollTop = y;
+      }
     };
   }
   if (typeof queueMicrotask === "undefined") {

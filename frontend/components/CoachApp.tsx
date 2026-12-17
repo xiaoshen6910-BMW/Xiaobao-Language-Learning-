@@ -45,6 +45,7 @@ import {
 } from "@/lib/api";
 import { createId } from "@/lib/id";
 import { LANGUAGE_META } from "@/lib/languages";
+import { safeScrollIntoView } from "@/lib/scroll";
 import {
   DEFAULT_SCENARIO_ID,
   getScenario,
@@ -413,7 +414,7 @@ export function CoachApp() {
       return;
     }
     const frame = window.requestAnimationFrame(() => {
-      messagesEndRef.current?.scrollIntoView({
+      safeScrollIntoView(messagesEndRef.current, {
         behavior: "smooth",
         block: "end",
       });
@@ -427,8 +428,8 @@ export function CoachApp() {
   ]);
 
   useEffect(() => {
-    if (messages.length === 0) {
-      chatScrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+    if (messages.length === 0 && chatScrollRef.current) {
+      chatScrollRef.current.scrollTop = 0;
     }
   }, [conversationKey, messages.length]);
 

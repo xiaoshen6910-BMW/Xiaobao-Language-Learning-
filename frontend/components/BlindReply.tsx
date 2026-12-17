@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { HighlightedText } from "@/components/HighlightedText";
+import { safeScrollIntoView } from "@/lib/scroll";
 import type { ChatMessage, Lang, ReadingHighlight } from "@/lib/types";
 
 interface BlindReplyProps {
@@ -36,7 +37,7 @@ export function BlindReply({
       return;
     }
     const frame = window.requestAnimationFrame(() => {
-      popoverRef.current?.scrollIntoView({
+      safeScrollIntoView(popoverRef.current, {
         behavior: "smooth",
         block: "nearest",
       });

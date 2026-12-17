@@ -13,6 +13,10 @@ export default function AppError({
     console.error("MINGLE 90 runtime error:", error);
   }, [error]);
 
+  const errorName = error?.name || "Error";
+  const errorMessage = (error?.message || "未知初始化错误").slice(0, 280);
+  const errorDigest = error?.digest;
+
   return (
     <div
       style={{
@@ -40,9 +44,30 @@ export default function AppError({
           MINGLE 90
         </p>
         <h1 style={{ margin: "10px 0 8px", fontSize: "20px" }}>界面初始化遇到问题</h1>
-        <p style={{ margin: "0 0 18px", fontSize: "13px", lineHeight: 1.7, opacity: 0.7 }}>
+        <p style={{ margin: "0 0 14px", fontSize: "13px", lineHeight: 1.7, opacity: 0.7 }}>
           请先点击重试；如果仍然出现，请完全退出并重新打开应用。
         </p>
+        <div
+          role="alert"
+          style={{
+            margin: "0 0 18px",
+            padding: "10px 12px",
+            borderRadius: "12px",
+            border: "1px solid rgba(var(--fg-rgb, 24, 37, 50), 0.1)",
+            background: "rgba(var(--fg-rgb, 24, 37, 50), 0.04)",
+            textAlign: "left",
+            fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+            fontSize: "11px",
+            lineHeight: 1.6,
+            wordBreak: "break-word",
+          }}
+        >
+          <div style={{ fontWeight: 700 }}>{errorName}</div>
+          <div style={{ marginTop: "4px", opacity: 0.8 }}>{errorMessage}</div>
+          {errorDigest && (
+            <div style={{ marginTop: "4px", opacity: 0.5 }}>digest: {errorDigest}</div>
+          )}
+        </div>
         <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
           <button
             type="button"

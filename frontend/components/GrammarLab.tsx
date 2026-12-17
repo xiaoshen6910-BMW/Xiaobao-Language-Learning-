@@ -38,6 +38,7 @@ import {
 } from "@/data/grammar";
 import { ApiError, generateGrammarPractice } from "@/lib/api";
 import { buildSpokenAnswer } from "@/lib/exerciseSpeech";
+import { safeScrollIntoView } from "@/lib/scroll";
 import type { Lang } from "@/lib/types";
 
 interface GrammarLabProps {
@@ -512,7 +513,7 @@ export function GrammarLab({
       mountedRef.current = true;
       return;
     }
-    rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    safeScrollIntoView(rootRef.current, { behavior: "smooth", block: "start" });
   }, [moduleId, pointId]);
 
   const openModule = (targetModuleId: string) => {
