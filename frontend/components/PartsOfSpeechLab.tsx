@@ -100,7 +100,7 @@ function ExampleRow({
 
   return (
     <div className="pos-example-row">
-      <div className="min-w-0 flex-1">
+      <div className="pos-example-text min-w-0 flex-1">
         <p className="text-[11px] font-semibold leading-5 text-[var(--fg)]">
           {example.text}
         </p>
@@ -109,7 +109,7 @@ function ExampleRow({
           {example.note ? ` · ${example.note}` : ""}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="pos-example-actions flex shrink-0 items-center gap-1">
         <button
           type="button"
           onClick={() => onSpeak(example.text, 1, normalKey, lang)}

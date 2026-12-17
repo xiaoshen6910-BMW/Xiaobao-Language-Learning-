@@ -3923,6 +3923,35 @@ html[data-theme="light"] .grammar-chapter-number {
   padding: 7px 8px;
 }
 
+.pos-example-text {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.pos-example-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.toast-inline {
+  animation: toastInlineIn 160ms ease;
+}
+
+@keyframes toastInlineIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .pos-speak-btn,
 .pos-sentence-speak {
   display: inline-flex;
@@ -4115,6 +4144,8 @@ html[data-theme="light"] .grammar-chapter-number {
   font-size: 10.5px;
   font-weight: 700;
   line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .pos-generate-error {
@@ -4190,7 +4221,20 @@ html[data-theme="light"] .pos-type-chip-active {
   }
 
   .pos-example-row {
+    flex-direction: column;
+    align-items: stretch;
     padding: 7px;
+  }
+
+  .pos-example-text {
+    flex: none;
+    width: 100%;
+  }
+
+  .pos-example-actions {
+    width: 100%;
+    justify-content: flex-end;
+    margin-left: 0;
   }
 
   .pos-generate-btn {

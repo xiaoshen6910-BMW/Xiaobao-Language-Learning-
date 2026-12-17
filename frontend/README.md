@@ -94,6 +94,7 @@ npm run sync:scenarios
   - 静态资源使用相对路径 `assetPrefix: "./"`，避免 Capacitor 本地服务下资源 404。
 - 运行时兼容：滚动逻辑改用 `scrollTop` 与 `safeScrollIntoView` 安全封装，不再依赖旧 WebView 缺失的 `Element.scrollTo`；TTS/语音识别与存储访问均做异常隔离；初始化失败时兜底页展示错误类型与精简错误消息，便于真机排查。
 - 离线/异常响应兜底：`lib/api.ts` 会拒绝空响应、非 JSON HTML 200 响应及非对象 JSON；进度 `completed_scenarios`、复习队列 `items`、词库 `terms/items`、聊天高亮/纠错/新词、接话建议以及 AI 生成练习题均在写入状态前完成数组与字段归一化，无后端或离线静态模式下自动回退为空数据，不阻塞首屏初始化。
+- Android 原生语音朗读：`MainActivity` 注册 `NativeTtsPlugin`（Android 系统 `TextToSpeech` 引擎，Manifest 已声明 `TTS_SERVICE` queries）；`useSpeechSynthesis` 在 Capacitor Android 下调用原生插件，Web 端继续使用浏览器 `speechSynthesis`。缺少语音引擎/语音包时展示 App 友好提示，不使用浏览器专属文案；提示条以正文上方的内联状态栏展示，不再悬浮遮挡例句。词性指南长句例句在移动端自动改为“句子在上、倍速按钮在下”的换行布局。
 - 同步 Android 工程：`npx cap sync android` 或 `npm run cap:sync`。
 - Android 工程已配置 `android:usesCleartextTraffic="true"`、`network_security_config.xml` 允许明文 HTTP，以及 WebView 媒体播放/DOM Storage 支持；TopBar 已适配顶部/左右/底部安全区，并在 320px 窄屏下压缩间距、保持品牌标识与全部导航 Tab 可见。
 - 云端 APK：推送 `main` 或手动触发 `.github/workflows/android-apk.yml`，可输入 `api_base_url`（如 `http://192.168.1.20:8000`）；Artifact 名称 `xiaobao-language-learning-debug-apk`，保留 14 天，解压下载后安装 `app-debug.apk`。

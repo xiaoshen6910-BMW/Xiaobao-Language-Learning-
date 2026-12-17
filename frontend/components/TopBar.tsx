@@ -100,7 +100,7 @@ export function TopBar({
               ? autoRead
                 ? "自动朗读已开启"
                 : "自动朗读已关闭"
-              : "当前浏览器不支持语音合成"
+              : "当前环境不支持语音合成"
           }
         >
           {autoRead ? <Volume2 size={17} /> : <VolumeX size={17} />}

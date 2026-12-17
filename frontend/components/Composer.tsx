@@ -291,8 +291,7 @@ export function Composer({
         )}
 
         <p className="mt-2 hidden text-center text-[9px] text-[rgba(var(--fg-rgb),0.18)] sm:block">
-          使用浏览器原生语音识别 · 语音模式不向本服务上传录音 · 建议在 Chrome / Edge / Safari
-          使用
+          使用设备语音识别 · 语音模式不向本服务上传录音 · 需允许麦克风权限
         </p>
       </div>
     </div>

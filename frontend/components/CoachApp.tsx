@@ -284,7 +284,14 @@ export function CoachApp() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const tts = useSpeechSynthesis();
-  const { speak, cancel: cancelSpeech, speakingKey, supported: ttsSupported } = tts;
+  const {
+    speak,
+    cancel: cancelSpeech,
+    speakingKey,
+    supported: ttsSupported,
+    error: ttsError,
+    clearError: clearTtsError,
+  } = tts;
 
   const meta = LANGUAGE_META[lang];
   const selectedId = selectedByLang[lang];
@@ -422,6 +429,14 @@ export function CoachApp() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!ttsError) {
+      return;
+    }
+    showToast(ttsError);
+    clearTtsError();
+  }, [clearTtsError, showToast, ttsError]);
+
   const loadDue = useCallback(
     async (targetLang: Lang, showLoading = true) => {
       const requestId = dueRequestRef.current + 1;
@@ -556,7 +571,7 @@ export function CoachApp() {
   const speakText = useCallback(
     (text: string, rate: number, key: string, targetLang: Lang) => {
       if (!ttsSupported) {
-        showToast("当前浏览器不支持语音朗读，请换用 Chrome / Edge / Safari。");
+        showToast("当前环境暂不支持语音朗读，请检查系统语音设置后重试。");
         return;
       }
       const started = speak(text, {
@@ -565,7 +580,7 @@ export function CoachApp() {
         key,
       });
       if (!started) {
-        showToast("语音朗读启动失败，请点击重听再试一次。");
+        showToast("语音朗读启动失败，请稍后重试。");
       }
     },
     [showToast, speak, ttsSupported],
@@ -1101,7 +1116,7 @@ export function CoachApp() {
       cancelSpeech();
     }
     if (next && !ttsSupported) {
-      showToast("当前浏览器不支持语音合成，自动朗读不可用。");
+      showToast("当前环境暂不支持语音合成，自动朗读不可用。");
     }
   }, [autoRead, cancelSpeech, showToast, ttsSupported]);
 
@@ -1138,6 +1153,8 @@ export function CoachApp() {
         onChange={handleViewChange}
         disabled={busy}
       />
+
+      <Toast message={toast} />
 
       <div className="flex min-h-0 flex-1">
         {view === "practice" && (
@@ -1369,7 +1386,6 @@ export function CoachApp() {
         />
       )}
 
-      <Toast message={toast} />
     </div>
   );
 }
