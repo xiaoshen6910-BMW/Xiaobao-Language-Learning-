@@ -87,9 +87,13 @@ npm run sync:scenarios
 ## Android APK（Capacitor）
 
 - 配置文件：`capacitor.config.ts`（App 名称 `小宝语言学习`，包名 `com.xiaobao.languagelearning`，`webDir: "out"`）。
-- 静态导出：`npm run build:capacitor`（等价 `BUILD_TARGET=capacitor next build`，输出到 `out/`），全部内置学习内容离线可用；常规 `npm run build` 仍为 Web 模式。
+- 静态导出：`npm run build:capacitor`（`BUILD_TARGET=capacitor next build` + 静态后处理，输出到 `out/`），全部内置学习内容离线可用；常规 `npm run build` 仍为 Web 模式。
+- 旧版 Android WebView 兼容：
+  - `postprocess-capacitor.mjs` 会展开 Tailwind v4 的 `@layer`、为 `dvh` 补充 `vh` 回退，并在每个导出 HTML 的最前面注入 `globalThis` / `Object.fromEntries` / `Array.prototype.at` / `Object.hasOwn` / `URL.canParse` / `Promise.allSettled` / `replaceAll` / `queueMicrotask` 兼容脚本。
+  - `package.json` 的 `browserslist` 将客户端 JS 转译到 Chrome 60+ 语法目标，避免旧 WebView 因 ES2022 类静态块解析失败而无法水合。
+  - 静态资源使用相对路径 `assetPrefix: "./"`，避免 Capacitor 本地服务下资源 404。
 - 同步 Android 工程：`npx cap sync android` 或 `npm run cap:sync`。
-- Android 工程已配置 `android:usesCleartextTraffic="true"`、`network_security_config.xml` 允许明文 HTTP，以及 WebView 媒体播放/DOM Storage 支持；TopBar 已适配顶部安全区。
+- Android 工程已配置 `android:usesCleartextTraffic="true"`、`network_security_config.xml` 允许明文 HTTP，以及 WebView 媒体播放/DOM Storage 支持；TopBar 已适配顶部/左右/底部安全区，并在 320px 窄屏下压缩间距、保持品牌标识与全部导航 Tab 可见。
 - 云端 APK：推送 `main` 或手动触发 `.github/workflows/android-apk.yml`，可输入 `api_base_url`（如 `http://192.168.1.20:8000`）；Artifact 名称 `xiaobao-language-learning-debug-apk`，保留 14 天，解压下载后安装 `app-debug.apk`。
 - 局域网联调时后端需监听 `0.0.0.0:8000`：`uvicorn backend.main:app --host 0.0.0.0 --port 8000`；后端已允许 Capacitor 与私有局域网 CORS 来源。
 

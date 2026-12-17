@@ -48,7 +48,7 @@ export function ModuleNav({ view, lang, onChange, disabled }: ModuleNavProps) {
   const visibleTabs = TABS.filter((tab) => !tab.englishOnly || lang === "en");
   return (
     <nav className="module-nav shrink-0 border-b border-[rgba(var(--fg-rgb),0.06)]">
-      <div className="hide-scrollbar mx-auto flex w-full max-w-[1500px] gap-1 overflow-x-auto px-3 py-2 sm:px-5 lg:px-6">
+      <div className="hide-scrollbar module-nav-track mx-auto flex w-full max-w-[1500px] overflow-x-auto px-2.5 py-2 sm:px-5 lg:px-6">
         {visibleTabs.map((tab) => {
           const Icon = tab.icon;
           const active = view === tab.id;

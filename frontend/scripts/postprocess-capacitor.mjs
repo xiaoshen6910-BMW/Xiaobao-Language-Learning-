@@ -1,9 +1,101 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const chunksDir = join(root, "out", "_next", "static", "chunks");
+const outDir = join(root, "out");
+const chunksDir = join(outDir, "_next", "static", "chunks");
+
+const legacyPolyfillSource = `(function () {
+  if (typeof window === "undefined") return;
+  if (typeof globalThis === "undefined") window.globalThis = window;
+  if (!Object.fromEntries) {
+    Object.fromEntries = function (iterable) {
+      if (iterable == null) throw new TypeError("Object.fromEntries requires an iterable");
+      var result = {};
+      var items = Array.from(iterable);
+      for (var i = 0; i < items.length; i += 1) {
+        result[items[i][0]] = items[i][1];
+      }
+      return result;
+    };
+  }
+  if (!Array.prototype.at) {
+    Array.prototype.at = function (index) {
+      var i = Math.trunc(index) || 0;
+      if (i < 0) i += this.length;
+      return i < 0 || i >= this.length ? undefined : this[i];
+    };
+  }
+  if (!Object.hasOwn) {
+    Object.hasOwn = function (object, key) {
+      if (object == null) throw new TypeError("Cannot convert undefined or null to object");
+      return Object.prototype.hasOwnProperty.call(Object(object), key);
+    };
+  }
+  if (typeof URL !== "undefined" && !URL.canParse) {
+    URL.canParse = function (url, base) {
+      try {
+        new URL(url, base);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    };
+  }
+  if (!Promise.allSettled) {
+    Promise.allSettled = function (iterable) {
+      return Promise.all(Array.from(iterable).map(function (item) {
+        return Promise.resolve(item).then(
+          function (value) { return { status: "fulfilled", value: value }; },
+          function (reason) { return { status: "rejected", reason: reason }; }
+        );
+      }));
+    };
+  }
+  if (!String.prototype.replaceAll) {
+    String.prototype.replaceAll = function (search, replacement) {
+      if (search instanceof RegExp) {
+        if (!search.global) throw new TypeError("replaceAll must be called with a global RegExp");
+        return this.replace(search, replacement);
+      }
+      return this.split(String(search)).join(String(replacement));
+    };
+  }
+  if (typeof queueMicrotask === "undefined") {
+    window.queueMicrotask = function (callback) {
+      Promise.resolve().then(callback);
+    };
+  }
+})();`;
+
+function listHtmlFiles(directory) {
+  const files = [];
+  for (const entry of readdirSync(directory)) {
+    if (entry === "_next") continue;
+    const fullPath = join(directory, entry);
+    const stats = statSync(fullPath);
+    if (stats.isDirectory()) {
+      files.push(...listHtmlFiles(fullPath));
+    } else if (entry.endsWith(".html")) {
+      files.push(fullPath);
+    }
+  }
+  return files;
+}
+
+function injectLegacyPolyfills(html) {
+  if (html.includes('id="legacy-polyfills"')) {
+    return html;
+  }
+  const headMatch = /<head[^>]*>/i.exec(html);
+  if (!headMatch || headMatch.index === undefined) {
+    return html;
+  }
+  const insertAt = headMatch.index + headMatch[0].length;
+  const script = `<script id="legacy-polyfills">${legacyPolyfillSource}</script>`;
+  return `${html.slice(0, insertAt)}${script}${html.slice(insertAt)}`;
+}
 
 function flattenLayers(css) {
   let result = "";
@@ -105,4 +197,20 @@ for (const file of cssFiles) {
   console.log(
     `Postprocessed ${file}: ${original.length} -> ${processed.length} bytes (layers flattened)`,
   );
+}
+
+const htmlFiles = listHtmlFiles(outDir);
+if (htmlFiles.length === 0) {
+  throw new Error("No exported HTML files found in out/");
+}
+for (const htmlFile of htmlFiles) {
+  const original = readFileSync(htmlFile, "utf8");
+  const processed = injectLegacyPolyfills(original);
+  const polyfillIndex = processed.indexOf('<script id="legacy-polyfills">');
+  const firstScriptIndex = processed.search(/<script\b/i);
+  if (polyfillIndex === -1 || polyfillIndex !== firstScriptIndex) {
+    throw new Error(`Legacy polyfill injection failed for ${htmlFile}`);
+  }
+  writeFileSync(htmlFile, processed);
+  console.log(`Injected legacy polyfills into ${htmlFile.slice(outDir.length + 1)}`);
 }

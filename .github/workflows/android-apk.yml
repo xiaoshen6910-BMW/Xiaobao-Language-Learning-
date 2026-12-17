@@ -68,6 +68,19 @@ jobs:
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
+      - name: Verify exported Capacitor assets
+        run: |
+          ASSETS="android/app/src/main/assets/public"
+          test -f "$ASSETS/index.html"
+          test -n "$(find "$ASSETS/_next/static/chunks" -name '*.js' -print -quit)"
+          test -n "$(find "$ASSETS/_next/static/chunks" -name '*.css' -print -quit)"
+          grep -q 'id="legacy-polyfills"' "$ASSETS/index.html"
+          if grep -q '@layer' "$ASSETS"/_next/static/chunks/*.css; then
+            echo "CSS still contains @layer" >&2
+            exit 1
+          fi
+          echo "Capacitor assets verified: JS chunks, flattened CSS, legacy polyfills"
+
       - name: Build debug APK
         run: |
           echo "sdk.dir=${ANDROID_HOME}" > android/local.properties

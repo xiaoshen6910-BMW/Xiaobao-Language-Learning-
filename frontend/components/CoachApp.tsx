@@ -112,22 +112,26 @@ export function CoachApp() {
   const [view, setView] = useState<AppView>("practice");
 
   useEffect(() => {
-    const capacitor = (
-      window as unknown as {
-        Capacitor?: {
-          isNativePlatform?: () => boolean;
-          getPlatform?: () => string;
-        };
+    try {
+      const capacitor = (
+        window as unknown as {
+          Capacitor?: {
+            isNativePlatform?: () => boolean;
+            getPlatform?: () => string;
+          };
+        }
+      ).Capacitor;
+      if (
+        capacitor &&
+        ((typeof capacitor.isNativePlatform === "function" &&
+          capacitor.isNativePlatform()) ||
+          (typeof capacitor.getPlatform === "function" &&
+            capacitor.getPlatform() !== "web"))
+      ) {
+        document.documentElement.classList.add("capacitor-native");
       }
-    ).Capacitor;
-    if (
-      capacitor &&
-      ((typeof capacitor.isNativePlatform === "function" &&
-        capacitor.isNativePlatform()) ||
-        (typeof capacitor.getPlatform === "function" &&
-          capacitor.getPlatform() !== "web"))
-    ) {
-      document.documentElement.classList.add("capacitor-native");
+    } catch {
+      // Native bridge detection is best-effort; the inline head script usually sets the class first.
     }
   }, []);
   const [scenarioDrawerOpen, setScenarioDrawerOpen] = useState(false);

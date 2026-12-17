@@ -48,20 +48,40 @@ export function useSpeechSynthesis() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       return;
     }
+    const synth = window.speechSynthesis;
+    if (!synth) {
+      return;
+    }
 
     setSupported(true);
     const loadVoices = () => {
-      setVoices(window.speechSynthesis.getVoices());
+      try {
+        setVoices(synth.getVoices?.() ?? []);
+      } catch {
+        setVoices([]);
+      }
     };
     loadVoices();
-    window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+    try {
+      synth.addEventListener?.("voiceschanged", loadVoices);
+    } catch {
+      // Some Android WebViews expose a partial speechSynthesis object.
+    }
 
     return () => {
-      window.speechSynthesis.removeEventListener("voiceschanged", loadVoices);
+      try {
+        synth.removeEventListener?.("voiceschanged", loadVoices);
+      } catch {
+        // Ignore partial WebView implementations during teardown.
+      }
       runIdRef.current += 1;
       clearPendingStart();
       utteranceRef.current = null;
-      window.speechSynthesis.cancel();
+      try {
+        synth.cancel?.();
+      } catch {
+        // Ignore cancellation errors from incomplete WebView TTS bridges.
+      }
     };
   }, [clearPendingStart]);
 
@@ -69,10 +89,15 @@ export function useSpeechSynthesis() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       return;
     }
+    const synth = window.speechSynthesis;
     runIdRef.current += 1;
     clearPendingStart();
     utteranceRef.current = null;
-    window.speechSynthesis.cancel();
+    try {
+      synth?.cancel?.();
+    } catch {
+      // Ignore cancellation errors on partial WebView TTS implementations.
+    }
     setSpeakingKey(null);
   }, [clearPendingStart]);
 
@@ -88,6 +113,9 @@ export function useSpeechSynthesis() {
       }
 
       const synth = window.speechSynthesis;
+      if (!synth || typeof synth.speak !== "function") {
+        return false;
+      }
       const runId = runIdRef.current + 1;
       runIdRef.current = runId;
       clearPendingStart();
@@ -148,7 +176,11 @@ export function useSpeechSynthesis() {
       };
 
       if (wasBusy) {
-        synth.cancel();
+        try {
+          synth.cancel();
+        } catch {
+          // Ignore cancellation errors on partial WebView TTS implementations.
+        }
         // Chrome/Safari may swallow a new utterance queued in the same tick
         // as cancel(); wait one short beat so the previous speech fully stops.
         timerRef.current = window.setTimeout(() => {

@@ -2,6 +2,12 @@
   "name": "mingle-90-frontend",
   "version": "0.1.0",
   "private": true,
+  "browserslist": [
+    "chrome >= 60",
+    "edge >= 79",
+    "firefox >= 60",
+    "safari >= 12"
+  ],
   "scripts": {
     "dev": "next dev",
     "dev:https": "next dev --experimental-https",

@@ -41,19 +41,19 @@ export function TopBar({
   disabled,
 }: TopBarProps) {
   return (
-    <header className="topbar relative z-30 flex min-h-16 shrink-0 items-center gap-2 border-b border-[rgba(var(--fg-rgb),0.07)] px-3 sm:px-5 lg:min-h-[72px] lg:px-6">
+    <header className="topbar relative z-30 flex min-h-16 shrink-0 items-center border-b border-[rgba(var(--fg-rgb),0.07)] px-2.5 sm:px-5 lg:min-h-[72px] lg:px-6">
       <button
         type="button"
         onClick={onOpenScenarios}
-        className="icon-button lg:hidden"
+        className="icon-button shrink-0 lg:hidden"
         aria-label="打开场景地图"
       >
         <Map size={18} />
       </button>
 
-      <div className="flex min-w-0 items-center gap-2.5">
-        <div className="brand-mark relative flex size-9 shrink-0 items-center justify-center rounded-[13px] sm:size-10">
-          <AudioLines size={19} strokeWidth={2.2} />
+      <div className="topbar-brand flex min-w-0 shrink-0 items-center">
+        <div className="brand-mark relative flex size-8 shrink-0 items-center justify-center rounded-[11px] sm:size-10 sm:rounded-[13px]">
+          <AudioLines size={17} strokeWidth={2.2} />
           <span className="brand-dot" />
         </div>
         <div className="hidden min-w-0 sm:block">
@@ -71,7 +71,7 @@ export function TopBar({
         </div>
       </div>
 
-      <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+      <div className="topbar-actions ml-auto flex shrink-0 items-center">
         <LanguageSwitch lang={lang} onChange={onLangChange} disabled={disabled} />
 
         <button
