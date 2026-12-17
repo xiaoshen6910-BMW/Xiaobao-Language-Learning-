@@ -45,6 +45,7 @@ import {
 } from "@/lib/api";
 import { createId } from "@/lib/id";
 import { LANGUAGE_META } from "@/lib/languages";
+import { isRecord, sanitizeStringArray } from "@/lib/sanitize";
 import { safeScrollIntoView } from "@/lib/scroll";
 import {
   DEFAULT_SCENARIO_ID,
@@ -55,8 +56,11 @@ import type {
   ChatHistoryItem,
   ChatMessage as ChatMessageType,
   ChatTurnResponse,
+  Correction,
   DueVocabItem,
   Lang,
+  NewVocab,
+  ReadingHighlight,
   RescueSuggestion,
   ReviewAction,
   VocabMasteryStatus,
@@ -77,22 +81,126 @@ const INITIAL_SELECTION: SelectionByLang = {
   en: DEFAULT_SCENARIO_ID,
 };
 
+function sanitizeHighlights(value: unknown): ReadingHighlight[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value
+    .filter(isRecord)
+    .map((item) => ({
+      word: typeof item.word === "string" ? item.word : "",
+      phonetic_hint:
+        typeof item.phonetic_hint === "string" ? item.phonetic_hint : "",
+      meaning_zh: typeof item.meaning_zh === "string" ? item.meaning_zh : "",
+    }))
+    .filter((item) => item.word.length > 0);
+}
+
+function sanitizeNewVocab(value: unknown): NewVocab[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value
+    .filter(isRecord)
+    .map((item) => ({
+      term: typeof item.term === "string" ? item.term : "",
+      meaning_zh: typeof item.meaning_zh === "string" ? item.meaning_zh : "",
+      example_sentence:
+        typeof item.example_sentence === "string" ? item.example_sentence : "",
+    }))
+    .filter((item) => item.term.trim().length > 0);
+}
+
+function sanitizeCorrection(value: unknown): Correction | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  return {
+    has_error: Boolean(value.has_error),
+    user_intent_zh:
+      typeof value.user_intent_zh === "string" ? value.user_intent_zh : "",
+    natural_expression:
+      typeof value.natural_expression === "string"
+        ? value.natural_expression
+        : "",
+    tip_zh: typeof value.tip_zh === "string" ? value.tip_zh : "",
+  };
+}
+
+function sanitizeDueItems(value: unknown, targetLang: Lang): DueVocabItem[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value
+    .filter(
+      (item): item is Record<string, unknown> =>
+        isRecord(item) &&
+        typeof item.id === "number" &&
+        typeof item.term === "string" &&
+        item.term.trim().length > 0,
+    )
+    .map((item) => ({
+      id: item.id as number,
+      lang:
+        item.lang === "ko" || item.lang === "en" ? item.lang : targetLang,
+      term: item.term as string,
+      phonetic_hint:
+        typeof item.phonetic_hint === "string" ? item.phonetic_hint : null,
+      meaning_zh: typeof item.meaning_zh === "string" ? item.meaning_zh : "",
+      example_sentence:
+        typeof item.example_sentence === "string" ? item.example_sentence : null,
+      stability: typeof item.stability === "number" ? item.stability : 0,
+      difficulty: typeof item.difficulty === "number" ? item.difficulty : 5,
+      next_review_at:
+        typeof item.next_review_at === "string" ? item.next_review_at : "",
+      created_at: typeof item.created_at === "string" ? item.created_at : null,
+    }));
+}
+
+function sanitizeVocabularyStatus(
+  value: unknown,
+): Record<string, VocabMasteryStatus> {
+  if (!isRecord(value)) {
+    return {};
+  }
+  const result: Record<string, VocabMasteryStatus> = {};
+  for (const [term, status] of Object.entries(value)) {
+    if (status === "learning" || status === "mastered") {
+      result[term] = status;
+    }
+  }
+  return result;
+}
+
 function assistantMessageFromResponse(
-  response: ChatTurnResponse,
+  response: ChatTurnResponse | null | undefined,
   id: string,
 ): ChatMessageType {
+  const record: Record<string, unknown> = isRecord(response) ? response : {};
   return {
     id,
     role: "assistant",
-    content: response.reply_target,
-    translation: response.reply_zh,
-    highlights: response.reading_highlights,
-    hint: response.next_prompt_hint_zh,
-    suggestedReplyTarget: response.suggested_reply_target,
-    suggestedReplyZh: response.suggested_reply_zh,
-    scenarioCompleted: response.scenario_completed,
-    completionSummaryZh: response.completion_summary_zh,
-    newVocab: response.new_vocab_extracted,
+    content: typeof record.reply_target === "string" ? record.reply_target : "",
+    translation: typeof record.reply_zh === "string" ? record.reply_zh : "",
+    highlights: sanitizeHighlights(record.reading_highlights),
+    hint:
+      typeof record.next_prompt_hint_zh === "string"
+        ? record.next_prompt_hint_zh
+        : "",
+    suggestedReplyTarget:
+      typeof record.suggested_reply_target === "string"
+        ? record.suggested_reply_target
+        : "",
+    suggestedReplyZh:
+      typeof record.suggested_reply_zh === "string"
+        ? record.suggested_reply_zh
+        : "",
+    scenarioCompleted: Boolean(record.scenario_completed),
+    completionSummaryZh:
+      typeof record.completion_summary_zh === "string"
+        ? record.completion_summary_zh
+        : "",
+    newVocab: sanitizeNewVocab(record.new_vocab_extracted),
     createdAt: Date.now(),
   };
 }
@@ -245,11 +353,14 @@ export function CoachApp() {
   );
 
   const addedTerms = useMemo(
-    () => new Set(addedTermsByLang[lang] ?? []),
+    () =>
+      new Set(
+        Array.isArray(addedTermsByLang[lang]) ? addedTermsByLang[lang] : [],
+      ),
     [addedTermsByLang, lang],
   );
   const masteredTerms = useMemo(() => {
-    const statuses = vocabStatusByLang[lang] ?? {};
+    const statuses = sanitizeVocabularyStatus(vocabStatusByLang[lang]);
     return new Set(
       Object.entries(statuses)
         .filter(([, status]) => status === "mastered")
@@ -325,7 +436,7 @@ export function CoachApp() {
         if (dueRequestRef.current !== requestId) {
           return;
         }
-        setDueItems(response.items);
+        setDueItems(sanitizeDueItems(response?.items, targetLang));
         setDueError(null);
       } catch (loadError) {
         if (dueRequestRef.current !== requestId) {
@@ -354,9 +465,12 @@ export function CoachApp() {
       if (progressRequestRef.current !== requestId) {
         return;
       }
+      const completedScenarios = sanitizeStringArray(
+        response?.completed_scenarios,
+      );
       setCompletedByLang((current) => ({
         ...current,
-        [targetLang]: response.completed_scenarios,
+        [targetLang]: completedScenarios,
       }));
     } catch {
       // Progress is also updated optimistically after a completed turn.
@@ -371,20 +485,26 @@ export function CoachApp() {
       if (vocabTermsRequestRef.current !== requestId) {
         return;
       }
-      const terms = response.terms ?? [];
-      const items = response.items ?? [];
+      const terms = sanitizeStringArray(response?.terms);
+      const statusRecord: Record<string, VocabMasteryStatus> = {};
+      if (Array.isArray(response?.items)) {
+        for (const item of response.items) {
+          if (!isRecord(item) || typeof item.term !== "string") {
+            continue;
+          }
+          if (item.status !== "learning" && item.status !== "mastered") {
+            continue;
+          }
+          statusRecord[item.term.toLocaleLowerCase()] = item.status;
+        }
+      }
       setAddedTermsByLang((current) => ({
         ...current,
         [targetLang]: terms.map((term) => term.toLocaleLowerCase()),
       }));
       setVocabStatusByLang((current) => ({
         ...current,
-        [targetLang]: Object.fromEntries(
-          items.map((item) => [
-            item.term.toLocaleLowerCase(),
-            item.status,
-          ]),
-        ),
+        [targetLang]: statusRecord,
       }));
     } catch {
       // The library remains usable; add actions update the local set.
@@ -545,6 +665,7 @@ export function CoachApp() {
           response,
           assistantId,
         );
+        const correction = sanitizeCorrection(response?.correction);
         setFollowOpen(true);
 
         setConversations((current) => {
@@ -554,7 +675,7 @@ export function CoachApp() {
             [requestKey]: [
               ...currentMessages.map((message) =>
                 message.id === userMessageId
-                  ? { ...message, correction: response.correction }
+                  ? { ...message, correction }
                   : message,
               ),
               assistantMessage,
@@ -562,9 +683,11 @@ export function CoachApp() {
           };
         });
 
-        if (response.scenario_completed) {
+        if (assistantMessage.scenarioCompleted) {
           setCompletedByLang((current) => {
-            const existing = current[requestLang] ?? [];
+            const existing = Array.isArray(current[requestLang])
+              ? current[requestLang]
+              : [];
             return {
               ...current,
               [requestLang]: existing.includes(requestScenario.id)
@@ -577,8 +700,8 @@ export function CoachApp() {
           void loadProgress(requestLang);
         }
 
-        if (autoRead && ttsSupported) {
-          speak(response.reply_target, {
+        if (autoRead && ttsSupported && assistantMessage.content) {
+          speak(assistantMessage.content, {
             lang: LANGUAGE_META[requestLang].speechLocale,
             rate: 1,
             key: `ai:${assistantId}:normal`,
@@ -642,8 +765,8 @@ export function CoachApp() {
       }));
       setFollowOpen(true);
 
-      if (autoRead && ttsSupported) {
-        speak(response.reply_target, {
+      if (autoRead && ttsSupported && assistantMessage.content) {
+        speak(assistantMessage.content, {
           lang: LANGUAGE_META[requestLang].speechLocale,
           rate: 1,
           key: `ai:${assistantId}:normal`,
@@ -741,12 +864,13 @@ export function CoachApp() {
             [lang]: { ...(current[lang] ?? {}), [normalized]: "learning" },
           };
         });
+        const added = Boolean(response?.added);
         showToast(
-          response.added
+          added
             ? "已加入今日复习，右侧队列会立即出现。"
             : "这个词已经在记忆库里了。",
         );
-        if (response.added) {
+        if (added) {
           void loadDue(lang, false);
         }
       } catch (addError) {
@@ -857,7 +981,24 @@ export function CoachApp() {
       if (rescueRequestRef.current !== requestId) {
         return;
       }
-      setRescueSuggestions(response.suggestions);
+      const suggestions = Array.isArray(response?.suggestions)
+        ? response.suggestions
+            .filter(isRecord)
+            .map((suggestion) => ({
+              target:
+                typeof suggestion.target === "string" ? suggestion.target : "",
+              meaning_zh:
+                typeof suggestion.meaning_zh === "string"
+                  ? suggestion.meaning_zh
+                  : "",
+              tone:
+                suggestion.tone === "goodbye"
+                  ? ("goodbye" as const)
+                  : ("continue" as const),
+            }))
+            .filter((suggestion) => suggestion.target.trim().length > 0)
+        : [];
+      setRescueSuggestions(suggestions);
     } catch (rescueFailure) {
       if (rescueRequestRef.current !== requestId) {
         return;
@@ -884,9 +1025,15 @@ export function CoachApp() {
     cancelSpeech();
     try {
       const progress = await completeScenario(lang, scenario.id);
+      const completedScenarios = sanitizeStringArray(
+        progress?.completed_scenarios,
+      );
+      const nextCompleted = completedScenarios.includes(scenario.id)
+        ? completedScenarios
+        : [...completedScenarios, scenario.id];
       setCompletedByLang((current) => ({
         ...current,
-        [lang]: progress.completed_scenarios,
+        [lang]: nextCompleted,
       }));
       setManualCompletions((current) => ({
         ...current,

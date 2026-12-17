@@ -18,8 +18,22 @@ export const SCENARIOS_BY_WEEK: Record<number, Scenario[]> = Object.fromEntries(
 
 export const DEFAULT_SCENARIO_ID = "w01_s01";
 
-export function getScenario(id: string): Scenario {
-  return SCENARIO_BY_ID[id] ?? SCENARIO_BY_ID[DEFAULT_SCENARIO_ID];
+const FALLBACK_SCENARIO: Scenario = {
+  id: "fallback",
+  week: 1,
+  title: "自由对话练习",
+  goal: "用目标语言完成一段日常交流。",
+  ai_role: "友好的语伴",
+  setting: "日常交流",
+  warmup_phrases: { ko: [], en: [] },
+};
+
+export function getScenario(id: string | null | undefined): Scenario {
+  return (
+    (id ? SCENARIO_BY_ID[id] : undefined) ??
+    SCENARIO_BY_ID[DEFAULT_SCENARIO_ID] ??
+    FALLBACK_SCENARIO
+  );
 }
 
 export function weekLabel(week: number): string {

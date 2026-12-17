@@ -21,7 +21,13 @@ export function WarmupBoard({
   onSpeak,
   onStart,
 }: WarmupBoardProps) {
-  const phrases = scenario.warmup_phrases[lang] ?? [];
+  const rawPhrases = scenario?.warmup_phrases?.[lang];
+  const phrases = Array.isArray(rawPhrases)
+    ? rawPhrases.filter(
+        (phrase) =>
+          Boolean(phrase) && typeof phrase.target === "string",
+      )
+    : [];
 
   return (
     <section className="warmup-board message-rise px-1 py-6 sm:py-8">

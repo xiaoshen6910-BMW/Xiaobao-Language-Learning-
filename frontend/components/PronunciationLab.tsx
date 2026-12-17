@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { AudioLines, Gauge, Lightbulb, Sparkles, Volume2 } from "lucide-react";
 
 import {
@@ -8,6 +8,7 @@ import {
   type GuideCard,
   type GuideExample,
   type GuideLang,
+  type GuideTab,
 } from "@/data/pronunciationGuide";
 import { LANGUAGE_META } from "@/lib/languages";
 import type { Lang } from "@/lib/types";
@@ -66,8 +67,15 @@ export function PronunciationLab({
   const [rate, setRate] = useState<1 | 0.75>(1);
   const guide = PRONUNCIATION_GUIDES[lang as GuideLang];
   const meta = LANGUAGE_META[lang];
-  const tab = guide.tabs[tabIndex] ?? guide.tabs[0];
-  const groups = useMemo(() => groupCards(tab.cards), [tab]);
+  const tabs = Array.isArray(guide?.tabs) ? guide.tabs : [];
+  const fallbackTab: GuideTab = {
+    id: "empty",
+    label: "发音内容",
+    subtitle: "暂无发音内容。",
+    cards: [],
+  };
+  const tab = tabs[tabIndex] ?? tabs[0] ?? fallbackTab;
+  const groups = groupCards(Array.isArray(tab.cards) ? tab.cards : []);
 
   const speakExample = (prefix: string, text: string) => {
     onSpeak(text, rate, `lab:${lang}:${prefix}:${text}`, lang);
@@ -106,8 +114,8 @@ export function PronunciationLab({
           <span className="rounded-full border border-[rgba(var(--fg-rgb),0.08)] bg-[rgba(var(--fg-rgb),0.03)] px-3 py-1.5 text-[10px] font-semibold text-[rgba(var(--fg-rgb),0.46)]">
             <Sparkles size={11} className="mr-1 inline" />
             {lang === "ko"
-              ? `21 元音 · 19 辅音 · 7 收音 · 6 音变 · 语气节奏 ${guide.tabs[4]?.cards.length ?? 0} 组`
-              : `48 IPA · 拼读 ${guide.tabs[1]?.cards.length ?? 0} 组 · 重音 ${guide.tabs[2]?.cards.length ?? 0} 组 · 连读 ${guide.tabs[3]?.cards.length ?? 0} 组`}
+              ? `21 元音 · 19 辅音 · 7 收音 · 6 音变 · 语气节奏 ${tabs[4]?.cards?.length ?? 0} 组`
+              : `48 IPA · 拼读 ${tabs[1]?.cards?.length ?? 0} 组 · 重音 ${tabs[2]?.cards?.length ?? 0} 组 · 连读 ${tabs[3]?.cards?.length ?? 0} 组`}
           </span>
           <div className="guide-rate-switch ml-auto flex items-center gap-1 rounded-full p-1">
             {([1, 0.75] as const).map((value) => (
@@ -130,7 +138,7 @@ export function PronunciationLab({
         </div>
 
         <div className="guide-tabs relative mt-3 flex gap-1.5 overflow-x-auto pb-0.5">
-          {guide.tabs.map((item, index) => {
+          {tabs.map((item, index) => {
             const active = index === tabIndex;
             return (
               <button
@@ -160,7 +168,7 @@ export function PronunciationLab({
             </p>
           </div>
           <span className="shrink-0 text-[9px] text-[rgba(var(--fg-rgb),0.28)]">
-            {tab.cards.length} 组 · 点击点读
+            {(tab.cards?.length ?? 0)} 组 · 点击点读
           </span>
         </div>
 

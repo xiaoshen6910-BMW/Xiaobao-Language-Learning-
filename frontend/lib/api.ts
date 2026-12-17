@@ -101,6 +101,17 @@ async function requestJson<T>(
         : `请求失败（HTTP ${response.status}）`;
     throw new ApiError(message || fallback, response.status, code);
   }
+  if (
+    payload === null ||
+    typeof payload !== "object" ||
+    Array.isArray(payload)
+  ) {
+    throw new ApiError(
+      "后端返回数据格式异常，请确认服务地址或稍后重试。",
+      response.status,
+      "INVALID_RESPONSE",
+    );
+  }
   return payload as T;
 }
 

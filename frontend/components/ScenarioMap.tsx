@@ -30,7 +30,12 @@ export function ScenarioMap({
   const meta = LANGUAGE_META[lang];
   const selectedScenario = getScenario(selectedId);
   const completedSet = useMemo(
-    () => new Set(completedIds),
+    () =>
+      new Set(
+        Array.isArray(completedIds)
+          ? completedIds.filter((id): id is string => typeof id === "string")
+          : [],
+      ),
     [completedIds],
   );
   const [expandedWeek, setExpandedWeek] = useState(selectedScenario.week);
@@ -71,7 +76,10 @@ export function ScenarioMap({
 
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-4">
         {weeks.map((week) => {
-          const theme = meta.weekThemes[week - 1];
+          const theme = meta.weekThemes[week - 1] ?? {
+            native: `Week ${week}`,
+            zh: "",
+          };
           const open = expandedWeek === week;
           const scenarios = SCENARIOS_BY_WEEK[week] ?? [];
           const containsSelected = scenarios.some((item) => item.id === selectedId);

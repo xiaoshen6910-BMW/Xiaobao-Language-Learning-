@@ -13,7 +13,7 @@ interface ScenarioPanelProps {
 
 export function ScenarioPanel({ lang, scenario }: ScenarioPanelProps) {
   const meta = LANGUAGE_META[lang];
-  const theme = meta.weekThemes[scenario.week - 1];
+  const theme = meta.weekThemes[scenario.week - 1] ?? { native: "", zh: "" };
   const index = (SCENARIOS_BY_WEEK[scenario.week] ?? []).findIndex(
     (item) => item.id === scenario.id,
   );

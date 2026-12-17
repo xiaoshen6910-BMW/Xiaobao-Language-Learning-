@@ -26,6 +26,7 @@ import {
 } from "@/data/posGuide";
 import { ApiError, generateGrammarPractice } from "@/lib/api";
 import { buildSpokenAnswer } from "@/lib/exerciseSpeech";
+import { isRecord } from "@/lib/sanitize";
 import type { Lang } from "@/lib/types";
 
 interface PartsOfSpeechLabProps {
@@ -224,18 +225,52 @@ export function PartsOfSpeechLab({
         count: 5,
       });
       const batchNumber = Math.floor(extraExercises.length / 5) + 1;
-      const mapped: PosExercise[] = response.questions.map((question, index) => ({
-        id: `pos-ai-${batchNumber}-${index + 1}-${question.id}`,
-        type: "ai",
-        typeLabel: POS_EXERCISE_TYPE_LABELS.ai,
-        prompt: question.prompt,
-        stem: question.stem,
-        options: question.options,
-        answer: question.answer,
-        explanation: question.explanation,
-        reviewTerm: question.review_term,
-        reviewMeaningZh: question.review_meaning_zh,
-      }));
+      const rawQuestions: unknown[] = Array.isArray(response?.questions)
+        ? response.questions
+        : [];
+      const mapped: PosExercise[] = rawQuestions
+        .filter(isRecord)
+        .map((question, index) => {
+          const options = Array.isArray(question.options)
+            ? question.options.filter(
+                (option): option is string => typeof option === "string",
+              )
+            : [];
+          const stem = typeof question.stem === "string" ? question.stem : "";
+          const rawAnswer =
+            typeof question.answer === "number" ? question.answer : 0;
+          return {
+            id: `pos-ai-${batchNumber}-${index + 1}-${
+              typeof question.id === "string" && question.id
+                ? question.id
+                : index + 1
+            }`,
+            type: "ai" as const,
+            typeLabel: POS_EXERCISE_TYPE_LABELS.ai,
+            prompt: typeof question.prompt === "string" ? question.prompt : "",
+            stem,
+            options,
+            answer:
+              rawAnswer >= 0 && rawAnswer < options.length ? rawAnswer : 0,
+            explanation:
+              typeof question.explanation === "string"
+                ? question.explanation
+                : "",
+            reviewTerm:
+              typeof question.review_term === "string" &&
+              question.review_term.trim()
+                ? question.review_term
+                : stem,
+            reviewMeaningZh:
+              typeof question.review_meaning_zh === "string"
+                ? question.review_meaning_zh
+                : "",
+          };
+        })
+        .filter((question) => question.stem.trim() && question.options.length >= 2);
+      if (mapped.length === 0) {
+        throw new Error("AI 未返回有效练习题");
+      }
       setExtraExercises((current) => [...current, ...mapped]);
       setPracticeNotice(
         "AI 已追加 5 道词性判断练习，可继续作答、查看解析或加入今日复习。",

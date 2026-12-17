@@ -663,7 +663,14 @@ export function VocabularyLab({
   const [detailOpen, setDetailOpen] = useState(false);
   const [rootIndexOpen, setRootIndexOpen] = useState(false);
 
-  const allEntries = VOCABULARY[lang];
+  const allEntries = useMemo(
+    () => (Array.isArray(VOCABULARY[lang]) ? VOCABULARY[lang] : []),
+    [lang],
+  );
+  const levelOptions = useMemo(
+    () => (Array.isArray(VOCAB_LEVELS[lang]) ? VOCAB_LEVELS[lang] : []),
+    [lang],
+  );
   const totalEntries = allEntries.length;
   const normalizedQuery = deferredQuery.trim().toLocaleLowerCase();
 
@@ -726,7 +733,7 @@ export function VocabularyLab({
   );
 
   const stats = useMemo(() => {
-    const byLevel = VOCAB_LEVELS[lang].map((level) => {
+    const byLevel = levelOptions.map((level) => {
       const entries = allEntries.filter((entry) => entry.level === level.id);
       let mastered = 0;
       let learning = 0;
@@ -757,7 +764,7 @@ export function VocabularyLab({
         ? Math.round((mastered / totalEntries) * 1000) / 10
         : 0,
     };
-  }, [addedTerms, allEntries, lang, masteredTerms, totalEntries]);
+  }, [addedTerms, allEntries, levelOptions, masteredTerms, totalEntries]);
 
   const activeCategory =
     categoryId === "all"
@@ -824,7 +831,7 @@ export function VocabularyLab({
               <span className="grammar-stat-chip">
                 {lang === "ko" ? "韩语" : "English"} · {totalEntries} 条
               </span>
-              {VOCAB_LEVELS[lang].map((level) => (
+              {levelOptions.map((level) => (
                 <span key={level.id} className="grammar-stat-chip">
                   {level.label} ·{" "}
                   {stats.byLevel.find((item) => item.id === level.id)?.total ?? 0}

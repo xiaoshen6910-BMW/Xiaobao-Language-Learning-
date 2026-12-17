@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BookOpenCheck,
   Check,
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { LANGUAGE_META } from "@/lib/languages";
+import { isRecord } from "@/lib/sanitize";
 import type { DueVocabItem, Lang, ReviewAction } from "@/lib/types";
 
 interface ReviewPanelProps {
@@ -52,16 +53,28 @@ export function ReviewPanel({
 }: ReviewPanelProps) {
   const meta = LANGUAGE_META[lang];
   const [revealedIds, setRevealedIds] = useState<Set<number>>(new Set());
+  const safeItems = useMemo(
+    () =>
+      Array.isArray(items)
+        ? items.filter(
+            (item) =>
+              isRecord(item) &&
+              typeof item.id === "number" &&
+              typeof item.term === "string",
+          )
+        : [],
+    [items],
+  );
 
   useEffect(() => {
-    const available = new Set(items.map((item) => item.id));
+    const available = new Set(safeItems.map((item) => item.id));
     setRevealedIds((current) => {
       const next = new Set(
         Array.from(current).filter((id) => available.has(id)),
       );
       return next.size === current.size ? current : next;
     });
-  }, [items]);
+  }, [safeItems]);
 
   const toggleReveal = (itemId: number) => {
     setRevealedIds((current) => {
@@ -89,7 +102,7 @@ export function ReviewPanel({
                 background: "rgba(var(--accent-rgb), 0.1)",
               }}
             >
-              {items.length}
+              {safeItems.length}
             </span>
           </div>
           <p className="mt-2 text-xs leading-5 text-[rgba(var(--fg-rgb),0.4)]">
@@ -130,7 +143,7 @@ export function ReviewPanel({
           </div>
         )}
 
-        {!loading && !error && items.length === 0 && (
+        {!loading && !error && safeItems.length === 0 && (
           <div className="empty-review flex flex-col items-center px-4 py-12 text-center">
             <div className="flex size-14 items-center justify-center rounded-2xl border border-[rgba(var(--fg-rgb),0.08)] bg-[rgba(var(--fg-rgb),0.035)] text-[rgba(var(--fg-rgb),0.35)]">
               <Inbox size={22} />
@@ -146,9 +159,9 @@ export function ReviewPanel({
           </div>
         )}
 
-        {!loading && !error && items.length > 0 && (
+        {!loading && !error && safeItems.length > 0 && (
           <div className="space-y-3">
-            {items.map((item) => {
+            {safeItems.map((item) => {
               const key = `due:${item.id}`;
               const isSpeaking = speakingKey === key;
               const isRevealed = revealedIds.has(item.id);
